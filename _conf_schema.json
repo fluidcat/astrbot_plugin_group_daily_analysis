@@ -891,6 +891,11 @@
         "type": "object",
         "hint": "配置每日自动分析的时间点和目标群聊范围。只有先通过基础群权限的群，才会在这里继续判断。",
         "items": {
+            "report_receiver": {
+                "type": "string",
+                "description": "报告接收人",
+                "hint": "报告接收人，留空则发送到被分析的群。填写时使用 /sid 获取 UMO；发送到群时 UMO 第三段应是群 ID。【可能需要去掉 UID 以及残留的前后缀（下划线、百分号、#号）】"
+            },
             "auto_analysis_time": {
                 "type": "list",
                 "description": "自动分析时间列表",

@@ -284,6 +284,9 @@ class TopicAnalyzer(BaseAnalyzer[SummaryTopic, list[AnalysisTextMessage]]):
                         # Fallback for bot self IDs or unknown IDs
                         name = "Bot" if uid in bot_ids else uid
                     resolved_names.append(name)
+                    # 详情里引用的 [uid] 同步替换成昵称，避免报告正文出现裸 ID
+                    if topic.detail and f"[{uid}]" in topic.detail:
+                        topic.detail = topic.detail.replace(f"[{uid}]", f"「{name}」")
 
                 topic.contributors = resolved_names
 

@@ -570,6 +570,10 @@ class AutoScheduler:
                         f"群 {group_id} 触发定时报告漫画失败: {exc}", exc_info=True
                     )
 
+            # 报告标题需要展示可读群名（跨平台群 ID 不便于阅读）
+            if group_name:
+                analysis_result["group_name"] = group_name  # type: ignore[typeddict-unknown-key]
+
             report_sent = await self.report_dispatcher.dispatch(
                 group_id,
                 analysis_result,
@@ -1119,6 +1123,10 @@ class AutoScheduler:
                         f"群 {group_id} 触发增量报告漫画失败: {exc}",
                         exc_info=True,
                     )
+
+            # 报告标题需要展示可读群名（跨平台群 ID 不便于阅读）
+            if group_name:
+                analysis_result["group_name"] = group_name  # type: ignore[typeddict-unknown-key]
 
             report_sent = await self.report_dispatcher.dispatch(
                 group_id,

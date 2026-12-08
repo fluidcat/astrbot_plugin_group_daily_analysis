@@ -1164,6 +1164,9 @@
             <div class="header-content">
                 <div class="header-accent"></div>
                 <h1>阿洛娜的今日群聊速报！</h1>
+                {% if group_name %}
+                <h2>「{{ group_name }}」</h2>
+                {% endif %}
                 <span class="date-badge">{{current_date}}</span>
             </div>
         </div>

@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import asyncio
 import os
+import time
 from collections.abc import AsyncGenerator
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -38,6 +40,9 @@ from .src.application.services.report_query_service import ReportQueryService
 from .src.application.services.task_lifecycle_service import TaskLifecycleService
 from .src.application.services.template_command_service import (
     TemplateCommandService,
+)
+from .src.application.services.wechat857_message_processing_service import (
+    WeChat857MessageProcessingService,
 )
 from .src.domain.services.analysis_domain_service import AnalysisDomainService
 from .src.domain.services.incremental_merge_service import IncrementalMergeService
@@ -107,6 +112,7 @@ class GroupDailyAnalysis(Star):
     drawing_client: DrawingClient
     comic_service: ComicApplicationService
     message_processing_service: MessageProcessingService
+    wechat857_message_processing_service: WeChat857MessageProcessingService
     template_command_service: TemplateCommandService
     telegram_template_preview_handler: TelegramTemplatePreviewHandler
     template_preview_router: TemplatePreviewRouter
@@ -207,6 +213,11 @@ class GroupDailyAnalysis(Star):
             self.platform_group_registry,
             dedup_store=self.event_dedup_store,
             config_manager=self.config_manager,
+        )
+
+        # 微信857消息处理服务（走 AstrBot 原生 message_history_manager）
+        self.wechat857_message_processing_service = (
+            WeChat857MessageProcessingService(context, self)
         )
 
         self.template_command_service = TemplateCommandService(
@@ -582,6 +593,21 @@ class GroupDailyAnalysis(Star):
         except Exception as e:
             logger.error(f"[QQOfficial] 消息存储异常: {e}", exc_info=True)
 
+    @filter.event_message_type(filter.EventMessageType.GROUP_MESSAGE)
+    async def intercept_wechat857_messages(self, event: AstrMessageEvent):
+        """拦截微信857群消息并缓存到 AstrBot 消息历史。
+
+        wechat857 不是 AstrBot 内置平台枚举，因此按平台名过滤。
+        """
+        if str(event.get_platform_name() or "").strip().lower() != "wechat857":
+            return
+        try:
+            await self.wechat857_message_processing_service.process_message(event)
+        except (ValueError, RuntimeError) as e:
+            logger.warning(f"[WeChat857] 消息存储失败: {e}")
+        except Exception as e:
+            logger.error(f"[WeChat857] 消息存储异常: {e}", exc_info=True)
+
     async def get_telegram_seen_group_ids(
         self, platform_id: str | None = None
     ) -> list[str]:
@@ -681,6 +707,77 @@ class GroupDailyAnalysis(Star):
         selection = parts[1] if len(parts) == 2 else ""
         result = await self.template_preview_router.view_comic_styles(event, selection)
         if result is not None:
+            yield result
+
+    @filter.command("开始自动分析", alias={"start_auto_analysis"})
+    @filter.permission_type(PermissionType.ADMIN)
+    async def start_auto_analysis(
+        self, event: AstrMessageEvent
+    ) -> AsyncGenerator[MessageEventResult]:
+        """立即触发一次全量自动分析（不等待配置的时间点）。"""
+        scheduler = getattr(self.context.cron_manager, "scheduler", None)
+        if not scheduler:
+            yield event.plain_result("❌ 调度器未就绪，无法立即开始自动分析")
+            return
+        try:
+            scheduler.add_job(
+                self.auto_scheduler._run_scheduled_report,
+                trigger="date",
+                run_date=datetime.now(),
+                id=f"astrbot_plugin_qq_group_daily_analysis_manual_{int(time.time())}",
+                replace_existing=False,
+            )
+        except Exception as e:
+            logger.error(f"立即开始自动分析失败: {e}", exc_info=True)
+            yield event.plain_result(f"❌ 启动失败: {e}")
+            return
+        yield event.plain_result("自动分析已开始")
+
+    @filter.command("可分析群列表", alias={"list_groups"})
+    @filter.permission_type(PermissionType.ADMIN)
+    async def list_analyzable_groups(
+        self, event: AstrMessageEvent
+    ) -> AsyncGenerator[MessageEventResult]:
+        """列出所有机器人实例可见的群聊。"""
+        infos: list[str] = []
+        for platform_id, adapter in self.bot_manager.get_all_adapters().items():
+            try:
+                group_ids = await adapter.get_group_list()
+            except Exception as e:
+                infos.append(f"机器人 {platform_id} 的群列表获取失败: {e}")
+                continue
+            infos.append(f"机器人 {platform_id} 的群列表:")
+            for group_id in group_ids:
+                try:
+                    group_info = await adapter.get_group_info(group_id)
+                except Exception:
+                    group_info = None
+                if group_info is None:
+                    infos.append(f"{group_id} - (群名未知)")
+                else:
+                    infos.append(f"{group_info.group_id} - {group_info.group_name}")
+            infos.append("")
+        yield event.plain_result("\n".join(infos).strip() or "未发现可分析的群聊")
+
+    @filter.command("指定群分析设置", alias={"group_settings"})
+    @filter.permission_type(PermissionType.ADMIN)
+    async def analysis_group_settings(
+        self, event: AstrMessageEvent, group_id: str = "", action: str = "status"
+    ) -> AsyncGenerator[MessageEventResult]:
+        """对指定群执行分析设置（可在任意会话中使用）。
+
+        用法: /指定群分析设置 <群号> [status|enable|disable|reload|test]
+        """
+        group_id = str(group_id or "").strip()
+        if not group_id:
+            yield event.plain_result(
+                "❌ 请提供群号，例如：/指定群分析设置 123456789 status"
+            )
+            return
+        platform_id = str(self._get_platform_id_from_event(event) or "")
+        async for result in self.settings_command_handler.handle_analysis_settings(
+            event, action, group_id, platform_id
+        ):
             yield result
 
     @filter.command("分析设置", alias={"analysis_settings"})

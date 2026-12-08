@@ -517,6 +517,10 @@ class ReportGenerator(IReportGenerator):
                 rich_title_mentions=rich_title_mentions,
             )
             logger.debug(f"HTML 渲染数据准备完成，包含 {len(render_data)} 个字段")
+            # 报告标题需要展示可读群名（微信/Telegram 群 ID 不可读）
+            render_data.setdefault(
+                "group_name", str(analysis_result.get("group_name") or "")
+            )
 
             try:
                 html_content = self.render_prepared_html(
@@ -637,9 +641,11 @@ class ReportGenerator(IReportGenerator):
         stats = analysis_result["statistics"]
         topics = analysis_result["topics"]
         user_titles = analysis_result["user_titles"]
+        group_name = str(analysis_result.get("group_name") or "")
+        group_name = f"\n「{group_name}」" if group_name else ""
 
         report = f"""
-🎯 群聊日常分析报告
+🎯 群聊日常分析报告{group_name}
 📅 {datetime.now().strftime("%Y年%m月%d日")}
 
 📊 基础统计

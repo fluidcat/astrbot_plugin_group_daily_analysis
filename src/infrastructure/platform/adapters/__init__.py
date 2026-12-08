@@ -14,6 +14,8 @@ if TYPE_CHECKING:
     from .satori_adapter import SatoriAdapter
     from .telegram_adapter import TelegramAdapter
     from .telegram_message_converter import TelegramMessageConverter
+    from .telethon_adapter import TelethonAdapter
+    from .wx857_adapter import Wx857Adapter
 
 __all__ = [
     "DiscordAdapter",
@@ -23,6 +25,8 @@ __all__ = [
     "SatoriAdapter",
     "TelegramAdapter",
     "TelegramMessageConverter",
+    "TelethonAdapter",
+    "Wx857Adapter",
 ]
 
 _ADAPTER_MODULES = {
@@ -33,6 +37,8 @@ _ADAPTER_MODULES = {
     "SatoriAdapter": ".satori_adapter",
     "TelegramAdapter": ".telegram_adapter",
     "TelegramMessageConverter": ".telegram_message_converter",
+    "TelethonAdapter": ".telethon_adapter",
+    "Wx857Adapter": ".wx857_adapter",
 }
 
 

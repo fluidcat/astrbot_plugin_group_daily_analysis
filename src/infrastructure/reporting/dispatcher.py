@@ -96,6 +96,28 @@ class ReportDispatcher:
             f"[{trace_id}] 正在分发群 {group_id} 的报告 (格式: {', '.join(output_formats)})"
         )
 
+        # 报告接收人覆盖：配置了 UMO（platform_id:消息类型:会话ID）时改发该会话，
+        # 未配置则保持发送到被分析的群本身。
+        receiver_id = group_id
+        dispatch_platform_id = platform_id
+        receiver_umo = self.config_manager.get_report_receiver()
+        if receiver_umo:
+            parts = receiver_umo.split(":", 2)
+            if len(parts) == 3 and parts[2].strip():
+                umo_platform_id, _message_type, umo_session_id = (
+                    part.strip() for part in parts
+                )
+                receiver_id = umo_session_id
+                dispatch_platform_id = umo_platform_id or platform_id
+                logger.info(
+                    f"[{trace_id}] 报告接收人已重定向: {group_id} -> {receiver_id} "
+                    f"(platform={dispatch_platform_id})"
+                )
+            else:
+                logger.warning(
+                    f"[{trace_id}] 报告接收人配置不是合法 UMO，已忽略: {receiver_umo}"
+                )
+
         theme = (
             self.config_manager.select_report_template(output_formats)
             if {"image", "html"}.intersection(output_formats)
@@ -115,7 +137,9 @@ class ReportDispatcher:
                 logger.warning(f"[{trace_id}] 不支持的报告格式: {fmt}")
                 continue
             try:
-                ok = bool(await handler(group_id, analysis_result, platform_id))
+                ok = bool(
+                    await handler(receiver_id, analysis_result, dispatch_platform_id)
+                )
                 format_results[fmt] = ok
                 sent_any = ok or sent_any
             except Exception as e:

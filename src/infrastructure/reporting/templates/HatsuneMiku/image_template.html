@@ -1520,6 +1520,9 @@
 
         <div class="header">
             <h1>{{ T.title[REPORT_LANG] }}</h1>
+            {% if group_name %}
+            <h2>「{{ group_name }}」</h2>
+            {% endif %}
             <div class="date-line">{{ T.log[REPORT_LANG] }} // {{current_date}}</div>
         </div>
 

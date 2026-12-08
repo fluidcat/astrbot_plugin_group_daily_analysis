@@ -445,6 +445,12 @@ class SettingsCommandHandler:
         """
         mode = self.config_manager.get_group_list_mode()
         target_id = canonical_group_target(event.unified_msg_origin or group_id)
+        # 指定群设置：事件会话与目标群不一致时按目标群构造会话，避免误改当前会话
+        current_group_id = str(event.get_group_id() or "").strip()
+        if current_group_id != group_id:
+            target_id = canonical_group_target(
+                f"{event.get_platform_id()}:GroupMessage:{group_id}"
+            )
 
         if mode == "whitelist":
             glist = list(self.config_manager.get_group_list())
@@ -488,6 +494,12 @@ class SettingsCommandHandler:
         """
         mode = self.config_manager.get_group_list_mode()
         target_id = canonical_group_target(event.unified_msg_origin or group_id)
+        # 指定群设置：事件会话与目标群不一致时按目标群构造会话，避免误改当前会话
+        current_group_id = str(event.get_group_id() or "").strip()
+        if current_group_id != group_id:
+            target_id = canonical_group_target(
+                f"{event.get_platform_id()}:GroupMessage:{group_id}"
+            )
 
         if mode == "whitelist":
             glist = list(self.config_manager.get_group_list())

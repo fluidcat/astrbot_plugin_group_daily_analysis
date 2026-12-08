@@ -26,6 +26,8 @@ _LAZY_ADAPTER_REGISTRY: dict[str, tuple[str, str]] = {
     "qq_official_webhook": (".adapters.qq_official_adapter", "QQOfficialAdapter"),
     "satori": (".adapters.satori_adapter", "SatoriAdapter"),
     "lark": (".adapters.lark_adapter", "LarkAdapter"),
+    "wechat857": (".adapters.wx857_adapter", "Wx857Adapter"),
+    "telethon_userbot": (".adapters.telethon_adapter", "TelethonAdapter"),
 }
 
 

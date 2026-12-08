@@ -390,6 +390,11 @@ class ConfigManager:
         """
         return self.is_auto_analysis_enabled()
 
+    def get_report_receiver(self) -> str:
+        """获取报告接收人 UMO，留空表示发送到被分析的群。"""
+        val = self.get_group("auto_analysis").get("report_receiver", "")
+        return val.strip() if isinstance(val, str) else ""
+
     def get_output_format(self) -> list[str]:
         """获取输出格式"""
         val = self.get_group("basic").get("output_format", ["image"])
