@@ -678,6 +678,13 @@ class IncrementalAnalysisService:
             analysis_result = self.incremental_merge_service.build_analysis_result(
                 state, user_titles
             )
+            # 报告标题与归档摘要需要可读群名（增量批次不含该字段）
+            trace = TraceContext.current()
+            analysis_result["group_name"] = str(
+                analysis_result.get("group_name")
+                or (trace.group_name if trace else "")
+                or ""
+            )
             await self.history_manager.save_analysis(
                 group_id, analysis_result, platform_id=platform_id
             )

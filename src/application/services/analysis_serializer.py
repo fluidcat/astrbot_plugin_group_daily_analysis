@@ -83,6 +83,7 @@ class AnalysisResultSerializer:
             "chat_quality_review": cls.to_json_friendly(
                 analysis_result.get("chat_quality_review")
             ),
+            "group_name": str(analysis_result.get("group_name") or ""),
         }
 
     @classmethod
@@ -148,4 +149,5 @@ class AnalysisResultSerializer:
             "user_titles": user_titles,
             "user_analysis": user_analysis,
             "chat_quality_review": quality_review,
+            "group_name": str(data.get("group_name") or ""),
         }

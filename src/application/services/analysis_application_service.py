@@ -480,6 +480,7 @@ class AnalysisApplicationService:
                 "user_titles": llm_result.user_titles,
                 "user_analysis": user_activity,
                 "chat_quality_review": llm_result.chat_quality_review,
+                "group_name": str(trace.group_name or "") if trace else "",
             }
 
             await self._persist_daily_analysis_summary(

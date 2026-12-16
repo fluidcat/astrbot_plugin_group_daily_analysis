@@ -133,6 +133,14 @@ class HistoryManager:
                         }
                     )
 
+            # 报告标题与历史查询都需要可读群名；缺失时回退当前 Trace。
+            trace = TraceContext.current()
+            group_name = str(
+                analysis_result.get("group_name")
+                or (trace.group_name if trace else "")
+                or ""
+            )
+
             summary = {
                 "message_count": stats.message_count
                 if isinstance(stats, GroupStatistics)
@@ -143,11 +151,11 @@ class HistoryManager:
                 "topics": topics_summary,
                 "user_titles_count": len(user_titles),
                 "generated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
+                "group_name": group_name,
             }
 
             quality = analysis_result.get("chat_quality_review")
             key = f"analysis_{group_id}_{date_str}_{time_str}"
-            trace = TraceContext.current()
             if platform_id:
                 key += f"_{uuid.uuid4().hex}"
             snapshot = {
@@ -170,6 +178,7 @@ class HistoryManager:
                 "generated_at": summary["generated_at"],
                 "platform_id": platform_id,
                 "group_id": group_id,
+                "group_name": group_name,
             }
             await cast("KeyValueWriter", self.plugin).put_kv_data(
                 key,

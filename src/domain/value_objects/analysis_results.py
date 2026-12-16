@@ -838,6 +838,7 @@ class ComicTopic:
 
 class _AnalysisResultOptional(TypedDict, total=False):
     timestamp: str
+    group_name: str
 
 
 class AnalysisResultPayload(_AnalysisResultOptional):
@@ -865,6 +866,7 @@ class GroupHistorySummaryPayload(TypedDict):
     topics: list[GroupHistoryTopicPayload]
     user_titles_count: int
     generated_at: str
+    group_name: str
 
 
 class OneBotAlbumPayload(TypedDict, total=False):

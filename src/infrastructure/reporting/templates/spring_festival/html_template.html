@@ -596,6 +596,9 @@
         <div class="sf-header">
             <div class="sf-title-wrap">
                 <h1>🧧 春节特供日报 🧧</h1>
+                {% if group_name %}
+                <h2>「{{ group_name }}」</h2>
+                {% endif %}
             </div>
             <div class="sf-date">—— {{current_date}} · 岁在丙午 ——</div>
         </div>

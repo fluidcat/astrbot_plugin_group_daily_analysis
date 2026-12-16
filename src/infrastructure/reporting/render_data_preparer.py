@@ -26,6 +26,7 @@ from ...shared.report_language import (
     format_report_date,
     resolve_report_language,
 )
+from ...shared.trace_context import TraceContext
 from ...shared.type_guards import (
     is_object_collection,
     is_object_list,
@@ -77,6 +78,7 @@ class RenderTemplateContext(TemplateResourceContext):
 
     current_date: str
     current_datetime: str
+    group_name: str
     message_count: int
     participant_count: int
     total_characters: int
@@ -700,10 +702,17 @@ class RenderDataPreparer:
             review, analysis_result, template_theme, common_context
         )
 
+        # 报告标题需要可读群名：优先取分析结果内的值，缺失时回退到当前 Trace。
+        trace_ctx = TraceContext.current()
         render_data: RenderTemplateContext = {
             **common_context,
             "current_date": format_report_date(report_language, datetime.now()),
             "current_datetime": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "group_name": str(
+                analysis_result.get("group_name")
+                or (trace_ctx.group_name if trace_ctx else "")
+                or ""
+            ),
             "message_count": stats.message_count,
             "participant_count": stats.participant_count,
             "total_characters": stats.total_characters,
