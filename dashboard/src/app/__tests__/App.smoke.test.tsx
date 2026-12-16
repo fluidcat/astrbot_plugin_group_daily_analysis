@@ -100,7 +100,8 @@ describe("应用全局冒烟与集成测试 (App Smoke & Integration Test)", () 
     const view = render(<App />);
     try {
       // 验证顶部标题栏
-      expect(screen.getByText("AstrBot 群分析总结插件")).toBeInTheDocument();
+      expect(screen.getByText("AstrBot")).toBeInTheDocument();
+      expect(screen.getByText("群分析总结插件")).toBeInTheDocument();
 
       // 验证核心导航 Tab 标签
       for (const name of ["总览", "分析记录", "统计", "报告", "配置", "数据", "日志"])
@@ -111,7 +112,9 @@ describe("应用全局冒烟与集成测试 (App Smoke & Integration Test)", () 
         await Promise.allSettled(pending);
       });
       expect(screen.getByText("142")).toBeInTheDocument();
-      const platformLabel = screen.getByText(/aiocqhttp_main · 987654321/);
+      const platformLabel = within(
+        screen.getByRole("region", { name: /正在执行中的分析任务/ }),
+      ).getByText(/aiocqhttp · 987654321/);
       expect(platformLabel.parentElement?.querySelector("img")?.src).toContain("onebot.png");
       fireEvent.click(screen.getAllByRole("button", { name: "发起分析" })[0]);
       const form = within(await screen.findByRole("dialog", { name: "发起分析" }));

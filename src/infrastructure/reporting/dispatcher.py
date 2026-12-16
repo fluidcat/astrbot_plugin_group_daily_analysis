@@ -80,6 +80,33 @@ class ReportDispatcher:
             adapter and adapter.get_platform_name() in self._SHARED_MARKDOWN_PLATFORMS
         )
 
+    @staticmethod
+    async def _begin_delivery(group_id: str, platform_id: str | None, fmt: str) -> None:
+        """在调用平台前持久化未决标记，渲染阶段和站内预览不写入。
+
+        Args:
+            group_id: 目标群。
+            platform_id: 目标机器人实例。
+            fmt: 本次尝试发送的格式。
+
+        Raises:
+            Exception: 标记无法保存时中止本次发送，避免重启盲目重投。
+        """
+        trace = TraceContext.current()
+        if (
+            not trace
+            or trace.status != "running"
+            or trace.group_id != group_id
+            or trace.platform != platform_id
+        ):
+            return
+        trace.metadata["pending_report_format"] = fmt
+        try:
+            await trace.persist_snapshot_async()
+        except Exception:
+            trace.metadata.pop("pending_report_format", None)
+            raise
+
     async def dispatch(
         self,
         group_id: str,
@@ -101,7 +128,7 @@ class ReportDispatcher:
         receiver_id = group_id
         dispatch_platform_id = platform_id
         receiver_umo = self.config_manager.get_report_receiver()
-        if receiver_umo:
+        if isinstance(receiver_umo, str) and receiver_umo:
             parts = receiver_umo.split(":", 2)
             if len(parts) == 3 and parts[2].strip():
                 umo_platform_id, _message_type, umo_session_id = (
@@ -129,9 +156,24 @@ class ReportDispatcher:
             "text": self._dispatch_text,
         }
         sent_any = False
-        format_results: dict[str, bool] = {}
+        trace = TraceContext.current()
+        if trace and (
+            trace.group_id != group_id
+            or trace.platform != platform_id
+            or trace.status != "running"
+        ):
+            trace = None
+        previous = trace.metadata.get("confirmed_report_formats") if trace else None
+        confirmed = (
+            {item for item in previous if isinstance(item, str)}
+            if is_object_list(previous)
+            else set[str]()
+        )
 
         for fmt in output_formats:
+            if fmt in confirmed:
+                sent_any = True
+                continue
             handler = dispatch_map.get(fmt)
             if not handler:
                 logger.warning(f"[{trace_id}] 不支持的报告格式: {fmt}")
@@ -140,14 +182,33 @@ class ReportDispatcher:
                 ok = bool(
                     await handler(receiver_id, analysis_result, dispatch_platform_id)
                 )
-                format_results[fmt] = ok
                 sent_any = ok or sent_any
             except Exception as e:
                 logger.error(
                     f"[{trace_id}] 群 {group_id} 的 {fmt} 报告发送异常: {e}",
                     exc_info=True,
                 )
-                format_results[fmt] = False
+                continue
+            if trace and not ok and trace.metadata.pop("pending_report_format", None):
+                try:
+                    await trace.persist_snapshot_async()
+                except Exception:
+                    logger.warning(f"[{trace_id}] 未能记录报告投递失败", exc_info=True)
+            if ok and trace:
+                trace.metadata.pop("pending_report_format", None)
+                # 按格式保存发送确认，避免重启后重发已经成功的部分。
+                confirmed.add(fmt)
+                trace.metadata["confirmed_report_formats"] = sorted(confirmed)
+                trace.metadata["report_delivery_complete"] = confirmed.issuperset(
+                    output_formats
+                )
+                try:
+                    await trace.persist_snapshot_async()
+                except Exception:
+                    logger.warning(
+                        f"[{trace_id}] {fmt} 已发出，但未能保存投递确认，请核对群聊记录",
+                        exc_info=True,
+                    )
 
         if sent_any:
             logger.info(
@@ -329,6 +390,7 @@ class ReportDispatcher:
                 elif os.path.exists(image_url):
                     raw_image_kb = round(os.path.getsize(image_url) / 1024, 2)
 
+                await self._begin_delivery(group_id, platform_id, "image")
                 dispatch_start_ts = time.perf_counter()
                 try:
                     sent = await self.message_sender.send_image_smart(
@@ -381,12 +443,21 @@ class ReportDispatcher:
         )
         return await self._dispatch_text(group_id, analysis_result, platform_id)
 
+    async def preview_html(
+        self, group_id: str, analysis_result: AnalysisResultPayload, platform_id: str
+    ) -> bool:
+        """生成可在控制台预览的报告，禁止任何发送及文本回退。"""
+        return await self._dispatch_html(
+            group_id, analysis_result, platform_id, web_only=True
+        )
+
     async def _dispatch_html(
         self,
         group_id: str,
         analysis_result: AnalysisResultPayload,
         platform_id: str | None,
         *,
+        web_only: bool = False,
         template_theme: str | None = None,
     ) -> bool:
         """使用报告所属实例的成员资料导出并发送 HTML。
@@ -395,6 +466,7 @@ class ReportDispatcher:
             group_id: 报告目标群 ID。
             analysis_result: 本次分析的结果快照。
             platform_id: 发起本次分析的机器人实例 ID。
+            web_only: 仅保存文件并关联分析记录。
             template_theme: 可选的报告主题覆盖。
 
         Returns:
@@ -500,9 +572,12 @@ class ReportDispatcher:
                 except Exception as e:
                     logger.warning(f"[{trace_id}] 关联 HTML 报告元数据失败: {e}")
 
+                if web_only:
+                    return Path(html_path).is_file()
                 is_only_url = self.config_manager.get_html_only_url()
                 base_url = self.config_manager.get_html_base_url()
 
+                await self._begin_delivery(group_id, platform_id, "html")
                 if is_only_url:
                     if base_url and base_url.strip():
                         # 获取配置的目录
@@ -566,6 +641,8 @@ class ReportDispatcher:
                 if sent:
                     return True
 
+        if web_only:
+            return False
         logger.warning(
             f"[{trace_id}] HTML dispatch failed, falling back to text report."
         )
@@ -625,6 +702,7 @@ class ReportDispatcher:
             else nullcontext()
         ) as dispatch_span:
             sent = False
+            await self._begin_delivery(group_id, platform_id, "text")
             try:
                 if adapter:
                     if is_qq_official:

@@ -44,7 +44,9 @@ import { ReportTemplatePool } from "./ReportTemplatePool";
 import { TemplateSelectorRenderer } from "./TemplateSelectorRenderer";
 import { ConfigFileField } from "./ConfigFileField";
 import { AnalysisPromptField } from "./AnalysisPromptField";
+import { GroupListPicker } from "./GroupListPicker";
 import { ComicStoryboardEditor } from "./ComicStoryboardEditor";
+import { ComicModelField } from "./ComicModelField";
 
 const TEXTAREA_CLASS =
   "min-h-28 max-h-96 w-full resize-y rounded-xl border border-solid border-input bg-background p-3 font-mono text-sm leading-relaxed text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -63,6 +65,7 @@ const fieldIcons: Record<string, Icon> = {
   service_token: IconKey,
   comic_characters: IconUserCircle,
   comic_styles: IconPalette,
+  drawing_general_model: IconPhoto,
   t2i_rendering_strategies: IconPhoto,
   preset_id: IconPalette,
   reference_images: IconPhoto,
@@ -143,6 +146,8 @@ export function FieldRenderer({
   else if (resource) FieldIcon = IconWorld;
 
   const renderControl = () => {
+    if (fieldKey === "drawing_general_model")
+      return <ComicModelField {...common} value={stringValue} onChange={onChange} />;
     if (fieldKey === "service_token")
       return (
         <div className="flex items-center gap-2">
@@ -493,7 +498,9 @@ export function FieldRenderer({
                   key={choice}
                   className={cn(
                     "flex cursor-pointer items-center gap-2 rounded-lg border border-solid px-3 py-2 text-sm",
-                    values.includes(choice) ? "border-primary/50 bg-primary/10" : "border-border",
+                    values.includes(choice)
+                      ? "border-primary-ink bg-primary-soft"
+                      : "border-border",
                   )}
                 >
                   <input
@@ -519,6 +526,17 @@ export function FieldRenderer({
             )}
           </div>
         );
+      const groupList =
+        !isSubField &&
+        [
+          "group_list",
+          "scheduled_group_list",
+          "incremental_group_list",
+          "comic_group_list",
+          "history_extra_groups",
+          "history_only_groups",
+          "history_excluded_groups",
+        ].includes(fieldKey);
       const add = () => {
         const next = newTag.trim();
         if (next && !values.includes(next)) onChange([...values, next]);
@@ -526,7 +544,7 @@ export function FieldRenderer({
       };
       return (
         <div className="grid gap-2">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 empty:hidden">
             {values.map((entry, index) => {
               const path = `${validationPath}.${index}`;
               const itemError = subErrors?.[path];
@@ -537,7 +555,7 @@ export function FieldRenderer({
                       "inline-flex max-w-full items-center gap-1 rounded-lg border px-2 py-1 text-sm",
                       itemError
                         ? "border-destructive/40 bg-destructive/10 text-destructive"
-                        : "border-transparent bg-secondary",
+                        : "border-transparent bg-muted",
                     )}
                   >
                     <code className="break-all text-xs">{entry}</code>
@@ -565,23 +583,28 @@ export function FieldRenderer({
               );
             })}
           </div>
-          <div className="flex min-w-0 items-center gap-2">
-            <Input
-              className="max-w-sm font-mono"
-              aria-label={`添加${title}`}
-              value={newTag}
-              onChange={(event) => setNewTag(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  add();
-                }
-              }}
-            />
-            <Button variant="outline" disabled={!newTag.trim()} onClick={add}>
-              <IconPlus aria-hidden="true" />
-              添加条目
-            </Button>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {groupList && <GroupListPicker title={title} values={values} onChange={onChange} />}
+            <div className="flex min-w-0 flex-1 basis-64 items-center gap-2">
+              <Input
+                {...common}
+                className={groupList ? undefined : "max-w-sm font-mono"}
+                placeholder={groupList ? "手填群号或粘贴 /sid 结果" : undefined}
+                aria-label={`添加${title}`}
+                value={newTag}
+                onChange={(event) => setNewTag(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    add();
+                  }
+                }}
+              />
+              <Button variant="outline" disabled={!newTag.trim()} onClick={add}>
+                <IconPlus aria-hidden="true" />
+                {groupList ? "添加" : "添加条目"}
+              </Button>
+            </div>
           </div>
         </div>
       );
@@ -633,7 +656,7 @@ export function FieldRenderer({
       data-field-key={fieldKey}
       data-modified={modified || undefined}
       className={cn(
-        "grid min-w-0 gap-4 border-solid border-border",
+        "grid min-w-0 gap-3 border-solid border-border",
         isSubField ? "rounded-xl border bg-card p-4" : "border-0 border-b pb-5",
         modified && isSubField && !error && "border-primary-line",
         modified &&
@@ -694,8 +717,8 @@ export function FieldRenderer({
         <div
           id={`${id}-hint`}
           className={cn(
-            "flex min-w-0 items-start gap-2.5 text-sm leading-7 text-muted-foreground",
-            !isSubField && "rounded-xl bg-secondary-soft px-3 py-3 sm:px-4",
+            "flex min-w-0 items-start gap-2 text-sm leading-6 text-muted-foreground",
+            !isSubField && "rounded-lg bg-muted px-3 py-2.5",
           )}
         >
           {!isSubField && (

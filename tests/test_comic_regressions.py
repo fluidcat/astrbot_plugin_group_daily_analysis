@@ -227,6 +227,10 @@ def load_config_manager_class(plugin_data_dir: Path):
         "get_group",
         "ensure_group",
         "_get_scalar",
+        "_profile_value",
+        "_resource_value",
+        "_listed",
+        "matches_incremental_list",
         "_get_number",
         "_get_string_list",
         "get_plugin_root",
@@ -294,7 +298,14 @@ def load_config_manager_class(plugin_data_dir: Path):
             type_ignores=[],
         )
     )
+    from src.domain.value_objects.group_plan import Options
+    from src.shared.profile_context import current_profile
+    from src.shared.trace_context import TraceContext
+
     namespace = {
+        "Options": Options,
+        "current_profile": current_profile,
+        "TraceContext": TraceContext,
         "__name__": "src.infrastructure.config.config_manager",
         "__package__": "src.infrastructure.config",
         "lark_chat_id": lark_chat_id,
@@ -326,6 +337,7 @@ def load_config_manager_class(plugin_data_dir: Path):
         ).ConfigMigrator,
     }
     exec(compile(isolated_module, str(config_path), "exec"), namespace)
+    namespace["ConfigManagerHarness"].group_profiles = None
     return namespace["ConfigManagerHarness"]
 
 
@@ -387,7 +399,8 @@ def test_qq_official_webhook_uses_official_report_capabilities():
             "adapter": adapter,
         }
 
-        async for _ in send_analysis_report(plugin, SimpleNamespace(), result):
+        event = SimpleNamespace()
+        async for _ in send_analysis_report(plugin, event, result):
             pass
 
         markdown.assert_awaited_once()
@@ -397,7 +410,9 @@ def test_qq_official_webhook_uses_official_report_capabilities():
         adapter.send_text_report.assert_awaited_once_with(
             "123456", "正文", fallback_content="回退正文",
         )
-        mock_comic_trigger.assert_called_once_with("123456", "qq-official-main", {})
+        mock_comic_trigger.assert_called_once_with(
+            "123456", "qq-official-main", {}, event=event, stop_request=None
+        )
 
     asyncio.run(scenario())
 
@@ -1101,6 +1116,7 @@ def _comic_config_manager(**overrides):
         "get_comic_character_storyboard_prompt": Mock(return_value=""),
         "get_drawing_reference_images": Mock(return_value=[]),
         "get_drawing_backend": Mock(return_value="big_banana"),
+        "get_drawing_general_model": Mock(return_value=""),
         "get_drawing_external_fallback": Mock(return_value=True),
         "get_drawing_provider_configs": Mock(return_value=[{"name": "x"}]),
         "get_drawing_output_exception_retry_keywords": Mock(return_value=[]),
@@ -1344,6 +1360,13 @@ def test_generate_comic_prefers_general_plugin_backend():
         assert comic_bytes == b"comic-bytes"
         assert fallback_url is None
         service.external_drawing.generate_general.assert_awaited_once()
+        assert service.external_drawing.generate_general.await_args.args[2] == {
+            "unified_msg_origin": "umo",
+            "group_id": "123456",
+            "sender_id": None,
+            "is_admin": False,
+            "caller_type": "system",
+        }
         service.external_drawing.generate_big_banana.assert_not_called()
         drawing_client.generate_image.assert_not_called()
 

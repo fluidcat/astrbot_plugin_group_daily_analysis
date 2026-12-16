@@ -1,14 +1,11 @@
-import {
-  IconFileText,
-  IconPhoto,
-  IconDownload,
-  IconEye,
-  IconPalette,
-  IconArrowUpRight,
-} from "@tabler/icons-react";
+import { IconDownload, IconEye, IconPalette, IconArrowUpRight } from "@tabler/icons-react";
+import Code from "kubai-icons-react/icons/code";
+import Image from "kubai-icons-react/icons/image";
+import BookOpen from "kubai-icons-react/icons/book-open";
 import type { ReportItem } from "@/entities/report/model/types";
 import { Button } from "@/shared/ui/button";
 import { formatTimestamp } from "@/shared/lib/formatters";
+import { PlatformIcon } from "@/entities/group/ui/PlatformIcon";
 
 interface ReportListProps {
   reports: ReportItem[];
@@ -28,49 +25,42 @@ export function ReportList({
   onViewTrace,
 }: ReportListProps) {
   return (
-    <ul aria-label="报告文件" className="m-0 list-none divide-y divide-border p-0">
+    <ul aria-label="报告文件" className="m-0 grid list-none gap-3 p-0">
       {reports.map((report) => {
         const isHtml = Boolean(report.is_html || /\.html?$/i.test(report.filename));
         const isComic = Boolean(report.is_comic || /^(comic_|漫画_)/i.test(report.filename));
-        const fileTone = isComic
-          ? "bg-primary-soft text-primary-ink"
-          : "bg-secondary-soft text-secondary-ink";
-        const Icon = isHtml ? IconFileText : IconPhoto;
+        const Icon = isComic ? BookOpen : isHtml ? Code : Image;
         const time = report.modified_at ?? report.created_at;
         const busy = downloadingFiles.has(report.filename);
+        const kind = isComic ? "群漫画" : isHtml ? "交互式 HTML" : "图片报告";
         return (
           <li
             key={report.filename}
-            className="ui-list-row grid min-w-0 gap-3 rounded-xl px-3 py-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] lg:items-center"
+            className="report-file-row grid min-w-0 grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-xl border border-solid border-border bg-card px-3 py-4 sm:px-5 sm:gap-x-5 lg:grid-cols-[5rem_minmax(0,1fr)_auto] lg:items-center"
           >
+            <button
+              type="button"
+              aria-label={`预览文件 ${report.filename}`}
+              onClick={() => onPreview(report)}
+              className="report-file-cover flex min-h-24 w-full flex-col items-center justify-center gap-2 self-start rounded-lg border-0 bg-transparent px-1 py-3 text-muted-foreground sm:row-span-2 lg:row-span-1"
+            >
+              <span
+                className={
+                  isComic
+                    ? "content-icon bg-content-media-soft text-content-media"
+                    : "content-icon bg-content-report-soft text-content-report"
+                }
+              >
+                <Icon data-kubai size={32} trigger="none" />
+              </span>
+              <span className="text-xs">{kind}</span>
+            </button>
             <div className="min-w-0 space-y-2">
-              <div className="flex items-start gap-2">
-                <span
-                  className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${fileTone}`}
-                >
-                  <Icon aria-hidden="true" className="size-4" />
-                </span>
-                <span className="break-all font-mono text-sm">{report.filename}</span>
-              </div>
-              <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                <span className={isComic ? "text-primary-ink" : "text-secondary-ink"}>
-                  {isComic ? "群漫画" : isHtml ? "交互式 HTML" : "图片报告"}
-                </span>
-                <span>
-                  {Number.isFinite(report.size_bytes) && report.size_bytes >= 0
-                    ? `${(report.size_bytes / 1024).toFixed(1)} KB`
-                    : "大小未记录"}
-                </span>
-                <span>
-                  {typeof time === "number" && Number.isFinite(time)
-                    ? formatTimestamp(time)
-                    : "时间未记录"}
-                </span>
-              </p>
-            </div>
-            <div className="min-w-0 space-y-1">
-              <p className="m-0 break-words text-sm">
+              <p className="m-0 break-words text-base font-medium leading-snug">
                 {report.group_name || report.group_id || "群聊未记录"}
+              </p>
+              <p className="m-0 break-all font-mono text-xs leading-relaxed text-muted-foreground">
+                {report.filename}
               </p>
               <p className="m-0 flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
                 <PlatformIcon platform={report.platform ?? undefined} className="size-4" />
@@ -81,6 +71,18 @@ export function ReportList({
                     <span className="font-sans">平台未记录</span>
                   )}
                   {report.group_id && ` · ${report.group_id}`}
+                </span>
+              </p>
+              <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums text-muted-foreground">
+                <span>
+                  {Number.isFinite(report.size_bytes) && report.size_bytes >= 0
+                    ? `${(report.size_bytes / 1024).toFixed(1)} KB`
+                    : "大小未记录"}
+                </span>
+                <span>
+                  {typeof time === "number" && Number.isFinite(time)
+                    ? formatTimestamp(time)
+                    : "时间未记录"}
                 </span>
               </p>
               {report.trace_id ? (
@@ -104,13 +106,13 @@ export function ReportList({
                 <span className="text-xs text-muted-foreground">未关联分析任务</span>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:col-start-2 lg:col-start-3">
               <Button variant="tonal" size="sm" onClick={() => onPreview(report)}>
                 <IconEye aria-hidden="true" />
                 预览
               </Button>
               {!isComic && (
-                <Button variant="tonal" size="sm" onClick={() => onRerender(report)}>
+                <Button variant="outline" size="sm" onClick={() => onRerender(report)}>
                   <IconPalette aria-hidden="true" />
                   换模板
                 </Button>
@@ -126,4 +128,3 @@ export function ReportList({
     </ul>
   );
 }
-import { PlatformIcon } from "@/entities/group/ui/PlatformIcon";

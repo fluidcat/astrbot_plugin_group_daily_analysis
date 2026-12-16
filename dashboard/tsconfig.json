@@ -17,10 +17,12 @@
     "noFallthroughCasesInSwitch": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@plugin-config": ["../_conf_schema.json"],
+      "@report-assets/*": ["../assets/*"],
+      "@plugin-schema": ["../_conf_schema.json"],
+      "@plugin-config": ["./src/mocks/data/pluginSchema.ts"],
       "@comic-catalog": ["../src/shared/comic_prompt_templates.json"],
       "@plugin-tests/*": ["../tests/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "landing"]
 }

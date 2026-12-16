@@ -22,10 +22,11 @@
 - 可以只提供 user_id（返回该全局成员的信息）
 """
 
+from astrbot.api import logger
 from cachetools import TTLCache
-from astrbot.core import logger
 
 from ...domain.value_objects import UnifiedMember
+
 
 class WeChat857MemberCache:
     """
@@ -36,21 +37,23 @@ class WeChat857MemberCache:
     """
 
     def __init__(self, ttl: int = 3600):
-        # {group_id: {user_id: member_data}}
+        # 缓存结构：group_id -> (user_id -> member)
         self._cache: TTLCache = TTLCache(maxsize=10240, ttl=ttl)
 
-    async def add_members(self, user_info: UnifiedMember, group_id: str = None) -> None:
-        # {group_id: {user_id:{user_info}}}
+    async def add_members(
+        self, user_info: UnifiedMember, group_id: str | None = None
+    ) -> None:
+        # 同时按群维度（group_id -> user_id -> member）和用户维度（user_id -> member）缓存
         if group_id:
             group_cache_key = f"wechat:group:{group_id}"
-            self._cache[group_cache_key] = self._cache.get(group_cache_key) or dict()
+            self._cache[group_cache_key] = self._cache.get(group_cache_key) or {}
             self._cache[group_cache_key][user_info.user_id] = user_info
 
-        # {user_id: [user_info]}
-        members_cache_key = f"wechat:member:{user_info.user_id}"
-        self._cache[members_cache_key] = user_info
+        self._cache[f"wechat:member:{user_info.user_id}"] = user_info
 
-    async def get_members(self, group_id: str = None, user_id: str = None) -> list[UnifiedMember] | None:
+    async def get_members(
+        self, group_id: str | None = None, user_id: str | None = None
+    ) -> list[UnifiedMember] | None:
         """
         获取群组成员信息
         """
@@ -61,16 +64,15 @@ class WeChat857MemberCache:
 
         # 模式2：仅提供 group_id（user_id 为空）→ 返回该群所有成员的 ID
         group_cache_key = f"wechat:group:{group_id}"
-        group_members = (self._cache.get(group_cache_key) or dict()) if group_id else dict()
+        group_members = (self._cache.get(group_cache_key) or {}) if group_id else {}
         if group_members and not user_id:
             return list(group_members.values())
 
         if group_members.get(user_id):
             return [group_members.get(user_id)]
-        elif m := self._cache.get(f"wechat:member:{user_id}"):
-            return [m]
-        else:
-            return None
+
+        member = self._cache.get(f"wechat:member:{user_id}")
+        return [member] if member else None
 
     async def invalidate(self, group_id: str) -> None:
         """失效指定群组的缓存"""

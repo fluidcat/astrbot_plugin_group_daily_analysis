@@ -1,3 +1,4 @@
+import { ModelIcon } from "@/entities/config/ui/ModelIcon";
 import type { AnalyticsTrendPoint, ProviderBreakdownItem } from "@/entities/metric/model/types";
 
 export function TrendDataTables({
@@ -24,7 +25,7 @@ export function TrendDataTables({
         >
           <table className="w-full min-w-[650px] border-collapse text-left text-sm">
             <caption className="p-3 text-left">{rangeLabel} · 分析次数与模型消耗</caption>
-            <thead className="bg-secondary">
+            <thead className="bg-muted">
               <tr>
                 {["时间", "分析", "成功", "失败", "输入 Tokens", "输出 Tokens", "总 Tokens"].map(
                   (label) => (
@@ -72,7 +73,7 @@ export function TrendDataTables({
         >
           <table className="w-full min-w-[420px] border-collapse text-left text-sm">
             <caption className="p-3 text-left">{rangeLabel} · 全部服务商</caption>
-            <thead className="bg-secondary">
+            <thead className="bg-muted">
               <tr>
                 {["服务商", "分析次数", "Tokens", "消耗占比"].map((label) => (
                   <th key={label} scope="col" className="px-3 py-2 font-medium">
@@ -85,7 +86,10 @@ export function TrendDataTables({
               {providers.map((item, index) => (
                 <tr key={`${item.name}-${index}`}>
                   <th scope="row" className="break-all px-3 py-2 font-normal">
-                    {item.name}
+                    <span className="flex items-center gap-2">
+                      <ModelIcon id={item.name} className="size-4" />
+                      {item.name}
+                    </span>
                   </th>
                   <td className="px-3 py-2 tabular-nums">{item.request_count.toLocaleString()}</td>
                   <td className="px-3 py-2 tabular-nums">{item.total_tokens.toLocaleString()}</td>

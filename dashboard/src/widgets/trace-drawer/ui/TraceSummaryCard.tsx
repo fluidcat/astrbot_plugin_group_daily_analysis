@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { IconCopy } from "@tabler/icons-react";
+import { z } from "zod";
+import { fields, optionKeys } from "@/shared/lib/groupFields";
+import { IconCopy, IconClock, IconMessages, IconCoins, IconFiles } from "@tabler/icons-react";
 import type { TraceRecord } from "@/entities/trace/model/types";
 import {
   formatDuration,
@@ -11,6 +13,82 @@ import {
 import { copyToClipboard } from "@/shared/lib/clipboard";
 import { Button } from "@/shared/ui/button";
 import { TraceReportFiles } from "./TraceReportFiles";
+
+const snapshotSchema = z.object({
+  profiles: z.array(z.string()).default([]),
+  sources: z.record(z.string(), z.string()).default({}),
+  options: z.record(z.string(), z.unknown()).default({}),
+});
+const attemptsSchema = z.array(
+  z.object({ provider_id: z.string(), model: z.string().optional(), status: z.string() }),
+);
+
+function ExecutionSettings({ trace }: { trace: TraceRecord }) {
+  const extra = trace.extra;
+  const snapshot = snapshotSchema.safeParse(extra?.group_profile);
+  if (!snapshot.success || !extra) return null;
+  const { profiles, sources, options } = snapshot.data;
+  const attempts = attemptsSchema.safeParse(extra.llm_attempts);
+  const used = attempts.success
+    ? [
+        ...new Set(
+          attempts.data
+            .filter((a) => a.status === "success")
+            .map(
+              (a) => a.provider_id + (a.model && a.model !== a.provider_id ? " / " + a.model : ""),
+            ),
+        ),
+      ]
+    : [];
+  const template =
+    extra.override_template_name || extra.selected_report_template || extra.template_name;
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer py-2 text-primary-ink">
+        执行配置 · {profiles.length ? profiles.join("、") : "未命中配置组"}
+      </summary>
+      <div className="my-2 grid gap-2 break-all">
+        {used.length > 0 && <div>实际调用　{used.join("、")}</div>}
+        {typeof extra.override_provider_id === "string" && (
+          <div>本次指定模型　{extra.override_provider_id}</div>
+        )}
+        {typeof template === "string" && <div>本次模板　{template}</div>}
+        <p className="m-0 text-xs leading-5 text-muted-foreground">
+          以下是启动时的配置。指定参数和模型回退可能改变实际调用。
+        </p>
+        <dl className="m-0 grid gap-x-5 sm:grid-cols-2">
+          {optionKeys.map((k) => {
+            const v = options[k],
+              field = fields[k];
+            if (v == null) return null;
+            const text =
+              field[2] === "choice"
+                ? (field[3][String(v)] ?? String(v))
+                : typeof v === "boolean"
+                  ? v
+                    ? "开启"
+                    : "关闭"
+                  : Array.isArray(v)
+                    ? v.join("、") || "不轮换"
+                    : String(v) || "默认";
+            return (
+              <div
+                key={k}
+                className="flex flex-wrap justify-between gap-1 border-b border-border py-2"
+              >
+                <dt>{field[1]}</dt>
+                <dd className="m-0">
+                  {text}{" "}
+                  <span className="text-xs text-muted-foreground">{sources[k] || "插件默认"}</span>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
+    </details>
+  );
+}
 
 interface TraceSummaryCardProps {
   trace: TraceRecord;
@@ -66,9 +144,12 @@ export function TraceSummaryCard({
           历史快照缺失，本次续跑已改为重新拉取消息并分析。
         </p>
       )}
-      <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="trace-summary-metrics m-0 grid grid-cols-2 gap-x-5 gap-y-4 rounded-xl border border-solid border-border p-4 sm:grid-cols-4 [&_dt]:flex [&_dt]:items-center [&_dt]:gap-1.5 [&_dd]:mt-2 [&_dd]:tabular-nums">
         <div>
-          <dt className="text-sm text-muted-foreground">已记录耗时</dt>
+          <dt className="text-xs text-muted-foreground">
+            <IconClock aria-hidden="true" className="size-4 text-primary-ink" />
+            已记录耗时
+          </dt>
           <dd className="m-0 text-xl">
             {duration != null && Number.isFinite(duration) && duration >= 0
               ? duration === 0
@@ -78,25 +159,35 @@ export function TraceSummaryCard({
           </dd>
         </div>
         <div>
-          <dt className="text-sm text-muted-foreground">有效 / 拉取消息</dt>
+          <dt className="text-xs text-muted-foreground">
+            <IconMessages aria-hidden="true" className="size-4 text-primary-ink" />
+            有效 / 拉取消息
+          </dt>
           <dd className="m-0 text-xl">
             {cleaned?.toLocaleString() ?? "—"}
             <span className="text-sm text-muted-foreground"> / {raw?.toLocaleString() ?? "—"}</span>
           </dd>
         </div>
         <div>
-          <dt className="text-sm text-muted-foreground">消耗 Tokens</dt>
+          <dt className="text-xs text-muted-foreground">
+            <IconCoins aria-hidden="true" className="size-4 text-secondary-ink" />
+            消耗 Tokens
+          </dt>
           <dd className="m-0 text-xl">
             {formatTokens(trace.token_usage?.total_tokens ?? trace.total_tokens ?? undefined)}
           </dd>
         </div>
         <div>
-          <dt className="text-sm text-muted-foreground">报告文件</dt>
+          <dt className="text-xs text-muted-foreground">
+            <IconFiles aria-hidden="true" className="size-4 text-secondary-ink" />
+            报告文件
+          </dt>
           <dd className="m-0 text-xl">
             {files.length} <span className="text-sm">份</span>
           </dd>
         </div>
       </dl>
+      <ExecutionSettings trace={trace} />
       <details className="text-sm">
         <summary className="cursor-pointer text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring">
           任务与消耗明细
@@ -158,8 +249,21 @@ export function TraceSummaryCard({
           <div>
             <dt>输入 / 输出 Tokens</dt>
             <dd>
-              {formatTokens(trace.token_usage?.prompt_tokens)} /{" "}
-              {formatTokens(trace.token_usage?.completion_tokens)}
+              <span
+                className={
+                  trace.token_usage?.prompt_tokens == null ? undefined : "text-chart-input-ink"
+                }
+              >
+                {formatTokens(trace.token_usage?.prompt_tokens)}
+              </span>{" "}
+              /{" "}
+              <span
+                className={
+                  trace.token_usage?.completion_tokens == null ? undefined : "text-chart-output-ink"
+                }
+              >
+                {formatTokens(trace.token_usage?.completion_tokens)}
+              </span>
             </dd>
           </div>
           {trace.estimated_cost != null && (

@@ -24,6 +24,7 @@ from .routes import (
 )
 from .routes.comic_routes import ComicRoutes
 from .routes.config_routes import config_key_to_folder, sanitize_path_segment
+from .routes.group_plan_routes import GroupPlanRoutes
 from .routes.managed_file_routes import ManagedFileRoutes
 from .routes.managed_record_routes import ManagedRecordRoutes
 from .routes.managed_upload_routes import ManagedUploadRoutes
@@ -91,6 +92,9 @@ class PluginPageWebUIBridge:
             analysis_service=self.analysis_service,
             report_dispatcher=self.report_dispatcher,
         )
+        self.group_plan_routes = GroupPlanRoutes(
+            auto_scheduler, context, self.task_routes
+        )
         self.trace_routes = TraceRoutes(
             context=self.context,
             trace_store=self.trace_store,
@@ -141,6 +145,12 @@ class PluginPageWebUIBridge:
                 self.comic_routes.api_refresh_preview,
                 ["POST"],
                 "重新获取漫画样图",
+            ),
+            (
+                f"/{PLUGIN_NAME}/config/comic-models",
+                self.config_routes.api_comic_models,
+                ["GET"],
+                "读取通用生图可用模型",
             ),
             (
                 f"/{PLUGIN_NAME}/config/comic-rotation",
@@ -327,6 +337,12 @@ class PluginPageWebUIBridge:
                 "Clear in-memory plugin log buffer",
             ),
             # 5. 插件配置中心
+            (
+                f"/{PLUGIN_NAME}/config/group-plans",
+                self.group_plan_routes.manage,
+                ["POST"],
+                "管理群聊范围与分析计划",
+            ),
             (
                 f"/{PLUGIN_NAME}/config/host-llm",
                 self.config_routes.api_get_host_llm_config,

@@ -137,67 +137,67 @@ _✨ 一个基于 AstrBot 的智能群聊分析插件，支持 **QQ 官方机器
 - **任务与报告双向关联**: 在任务详情中可直接查看对应产生的所有报告文件；从历史报告中点击任务编号，可快速跳转到该次任务的执行明细与日志
 - **异常任务自动清理**: AstrBot 重启时自动标记并清理未正常结束的中断任务，不留烂尾
 
-部分截图使用示例数据。
+以下截图于 2026-12-11 使用 Mock 示例数据拍摄。点击图片查看原图。
 
 <table align="center" width="100%">
   <tr>
     <td align="center" width="50%" valign="top">
       <p><b>总览</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/overview-20261108-b3eb04579d.png"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/overview-20261108-b3eb04579d.png" alt="总览" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/overview.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/overview.jpg" alt="总览" width="100%"></a>
     </td>
     <td align="center" width="50%" valign="top">
       <p><b>配置与校验</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/config-20261108-3d36f42581.png"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/config-20261108-3d36f42581.png" alt="配置与校验" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/config.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/config.jpg" alt="配置与校验" width="100%"></a>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%" valign="top">
       <p><b>分析记录</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/traces-20261108-de3b7d2ba0.png"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/traces-20261108-de3b7d2ba0.png" alt="分析记录" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/traces.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/traces.jpg" alt="分析记录" width="100%"></a>
     </td>
     <td align="center" width="50%" valign="top">
       <p><b>报告与重绘</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/reports-20261108-29096c774f.png"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/reports-20261108-29096c774f.png" alt="报告与重绘" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/reports.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/reports.jpg" alt="报告与重绘" width="100%"></a>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%" valign="top">
       <p><b>统计与消耗</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/statistics-20261108-1ab5371b6c.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/statistics-20261108-1ab5371b6c.jpg" alt="统计与消耗" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/statistics.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/statistics.jpg" alt="统计与消耗" width="100%"></a>
     </td>
     <td align="center" width="50%" valign="top">
       <p><b>日志</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/logs-20261108-8ce3608813.png"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/logs-20261108-8ce3608813.png" alt="日志" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/logs.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/logs.jpg" alt="日志" width="100%"></a>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%" valign="top">
       <p><b>任务阶段与渲染回退</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/task-diagnosis-20261108-c6b0ca7c4a.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/task-diagnosis-20261108-c6b0ca7c4a.jpg" alt="任务阶段与渲染回退" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/task-diagnosis.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/task-diagnosis.jpg" alt="任务阶段与渲染回退" width="100%"></a>
     </td>
     <td align="center" width="50%" valign="top">
       <p><b>继续分析</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/resume-20261108-ee6a4545b4.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/resume-20261108-ee6a4545b4.jpg" alt="继续分析" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/resume.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/resume.jpg" alt="继续分析" width="100%"></a>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%" valign="top">
       <p><b>数据与阶段快照</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/data-checkpoints-20261108-299de32635.png"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/data-checkpoints-20261108-299de32635.png" alt="数据与阶段快照" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/data-checkpoints.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/data-checkpoints.jpg" alt="数据与阶段快照" width="100%"></a>
     </td>
     <td align="center" width="50%" valign="top">
       <p><b>Typst 字体管理</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/typst-fonts-20261108-2d0a6ff65f.png"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/typst-fonts-20261108-2d0a6ff65f.png" alt="Typst 字体管理" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/typst-fonts.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/typst-fonts.jpg" alt="Typst 字体管理" width="100%"></a>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%" valign="top">
-      <p><b>报告模板画廊</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/template-gallery-20261108-9440eea52d.png"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/template-gallery-20261108-9440eea52d.png" alt="报告模板画廊" width="100%"></a>
+      <p><b>报告模板重绘</b></p>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/template-gallery.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/template-gallery.jpg" alt="报告模板重绘" width="100%"></a>
     </td>
     <td align="center" width="50%" valign="top">
       <p><b>报告文件管理</b></p>
-      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/report-file-management-20261108-14aca297cb.png"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/report-file-management-20261108-14aca297cb.png" alt="报告文件管理" width="100%"></a>
+      <a href="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/report-file-management.jpg"><img src="https://cdn.jsdmirror.com/gh/SXP-Simon/profile_assets@main/plugin/webui/20261211/report-file-management.jpg" alt="报告文件管理" width="100%"></a>
     </td>
   </tr>
 </table>
@@ -221,6 +221,7 @@ _✨ 一个基于 AstrBot 的智能群聊分析插件，支持 **QQ 官方机器
 | 定时分析名单模式 + 列表 | 控制哪些群参与定时任务（报告时间点触发）。                  | 可选 `inherit` 继承基础群权限；`whitelist + 空列表` 表示不注册定时任务           |
 | 增量分析名单模式 + 列表 | 控制哪些群走增量模式，其他群走传统全量。                    | 可选 `inherit` 继承定时分析最终名单；`whitelist + 空列表` 表示不启用增量周期任务 |
 | 每日群漫画              | 分析结果完成后并行生成漫画，也可用 `/群漫画` 单独生成。     | `enable_daily_comic` 是总开关，`enable_auto_daily_comic` 控制分析后自动联动      |
+| 平台专属设置            | QQ 官方机器人和 Telegram 的开关独立生效。                   | QQ 官方群聊概览图默认开启，Telegram 图片以文件形式发送默认关闭                  |
 | 图片渲染方案            | 在「图片渲染策略」添加 AstrBot、自定义 T2I 或 Typst 方案。 | 优先级越小越先尝试；已有配置不会自动切换为 Typst，参见[本地渲染说明](#图片报告与-typst-本地渲染) |
 | HTML 格式 (自建)        | 配置 `html_base_url` 后，机器人会发送可直接点击的报告外链。 | 输出格式需设为 html                                                              |
 | 自定义 LLM 服务         | 用户可自行选取个人提供的服务商。                            | 留空则回退到默认服务商                                                           |
@@ -243,7 +244,14 @@ _✨ 一个基于 AstrBot 的智能群聊分析插件，支持 **QQ 官方机器
 2. `enable_auto_daily_comic` 是自动联动开关，默认开启。它同时控制手动群分析、定时分析和增量最终报告完成后的漫画生成；关闭后仍可使用 `/群漫画` 按需出图。
 3. 如果希望“群分析完成后自动联动漫画”，需要在 `分析功能` 配置组保持 `topic_analysis_enabled` 开启，让漫画直接复用报告已提取的话题；手动 `/群漫画` 会单独提取话题。
 4. 使用 `漫画群名单模式` 和 `漫画群白/黑名单列表` 控制哪些群可以生成漫画。默认 `inherit` 会继承基础群权限：分析报告触发的漫画会直接复用已通过的手动/定时/增量入口判定，不需要重复填写名单。若只想开放漫画、不开放分析，可把漫画名单模式改为 `blacklist`（空列表=所有群允许）或 `whitelist`（只允许列表里的群）。
-5. 可选切换绘图后端 `drawing_backend`：`builtin`（默认，使用本插件内置绘图客户端）；`general_plugin`（调用 [「通用生图」插件](https://github.com/Railgun19457/astrbot_plugin_image_generation) 公共 API）；`big_banana`（调用 [「大香蕉」插件](https://github.com/sukafon/astrbot_plugin_big_banana) 绘图管线）。外部后端需在对应插件中配置其自身的 API/提供商。外部后端失败时由 `drawing_external_fallback` 决定是否回退内置后端（默认回退，关闭则直接取消本次漫画）。
+5. 通过 `drawing_backend` 选择绘图后端。使用外部插件时，需在对应插件中配置绘图服务。外部绘图失败时，`drawing_external_fallback` 默认允许回退到内置后端，关闭后会停止本次漫画生成。
+   - `builtin`（默认）使用本插件的内置绘图客户端。
+   - `general_plugin` 调用[通用生图](https://github.com/Railgun19457/astrbot_plugin_image_generation)。通用生图 v2.2.0 起需要 AstrBot 4.30.4 或更高版本，插件会自动使用 [`image-generation` 服务](https://github.com/Railgun19457/astrbot_plugin_image_generation/blob/master/docs/public-api.md)。旧版通用生图通过 `public_api` 接入，需支持提交、等待和取消任务。
+     - 要让漫画固定使用某个模型，在插件 WebUI「配置 → 每日群漫画」选择「通用生图」，然后在「漫画专用生图模型」中搜索选择或填写完整的 `供应商/模型`，例如 `ComfyUI/MOSS-Comic`。保存后，手动 `/群漫画`、`/群分析` 联动漫画和定时漫画都使用该模型，不改变日常生图的会话或全局设置。清空 `drawing_general_model` 可恢复跟随会话或全局默认模型。
+     - 指定模型需要通用生图 v2.2.0 及以上版本。列表读取失败时仍可手填，更新供应商后可点击刷新。若指定模型已删除或仅有旧版接口，插件会记录警告，按 `drawing_external_fallback` 决定是否尝试内置绘图，不会向通用生图的默认模型重新提交。
+     - 手动 `/群漫画` 和 `/群分析` 联动漫画沿用原会话、发送者和管理员身份。平台未提供发送者 ID 时只使用会话额度。定时漫画以系统身份使用群会话，不占个人额度。
+     - 停止或等待超时（600 秒）时，插件按任务 ID 和原会话请求通用生图取消任务。取消、等待中断、审核或限额拒绝后不会再回退到内置绘图。已发往绘图供应商的请求仍可能计费。
+   - `big_banana` 调用[大香蕉](https://github.com/sukafon/astrbot_plugin_big_banana)的绘图管线。
 6. 在 `绘图供应商配置表` 点击“添加条目”，选择与上游服务匹配的预设；每个条目独立填写 API Key、端点、模型、尺寸、宽高比、超时与可选代理。至少保留一个启用且包含 API Key 的条目。
 7. 多个条目按 `priority` 从高到低尝试；优先级相同时按表中顺序尝试。当前条目请求失败后会自动切换到下一个候选，全部失败才判定本次漫画生成失败。
 8. 可选填写 `drawing_prompt_provider_id`。它用于把分析结果整理成绘图分镜提示词；留空时使用插件的常规 Provider 回退策略。
@@ -279,7 +287,34 @@ _✨ 一个基于 AstrBot 的智能群聊分析插件，支持 **QQ 官方机器
 
 同一个 AstrBot 接入多个机器人时，名单只填群号会匹配这些机器人下的同号群。只想让其中一个机器人分析，请在对应群聊中通过 AstrBot 的 `/sid` 获取完整 UMO（命令前缀跟随宿主配置），将它填入名单，例如 `bot_a:GroupMessage:123456`。两个接入都启用时，会分别分析并消耗 Token；插件不会跨接入合并它们的分析数据。
 
-下面只讲“在面板里怎么点”。
+#### 哪些群的新消息会保存到本地
+
+在「基础设置 → 群消息保存范围」选择。这个选项控制 Telegram、QQ 官方机器人和 Satori 等平台的本地消息记录。它不改变分析名单，也不影响群成员聊天。
+
+假设机器人在 A、B、C 三个群中都启用了插件，分析白名单里只有 A 群。下表的自定义名单都只填 B 群。
+
+| 保存范围 | 保存新消息的群 | 允许分析的群 |
+| --- | --- | --- |
+| 只保存允许分析的群（新安装默认） | A | A |
+| 保存所有群 | A、B、C | A |
+| 允许分析的群和额外指定的群 | A、B | A |
+| 只保存指定的群 | B | A |
+| 保存除指定群以外的群 | A、C | A |
+| 不保存任何群 | 无 | A |
+
+**想给 A 发日报，B 只留记录，C 不留记录**，先把 A 加入分析白名单并设置自动分析计划，再选「允许分析的群和额外指定的群」，在「额外保存的群」里搜索 B 并勾选。找不到群时，手填群号或粘贴 `/sid` 返回的完整会话标识。三个自定义选项分别保存自己的名单。
+
+**已有群聊范围时，无需重复选群。** 例如 B 群已经在「开发交流群」范围内，想把这个范围的群都加入额外保存名单，可以这样做。
+
+1. 在「基础设置 → 群消息保存范围」选择「允许分析的群和额外指定的群」，点「复用群聊范围」。
+2. 选用已有配置组，或新建一个只用于记录的组，勾选「开发交流群」。在组内的「基础设置」勾选「额外保存所选群的新消息」。如果还未保存全局模式，就在「预先设置保存名单」或「其他模式的名单」里勾选。
+3. 保存配置组。如果全局模式也改了，回到基础设置再点「保存配置」。预览采用已保存的全局模式。仅设置消息名单的组不会新增分析任务。
+
+启用的配置组和群聊范围随成员调整生效。每种模式的名单分别与对应的手填条目合并，同一会话只算一次。停用组或范围时，如果另一个组或手填名单仍包含该群，名单依然有效。排除名单中的群在最后一处被移除后会重新开始保存新消息。
+
+- 基础设置允许所有群分析时，默认范围与保存所有群效果相同。选择「只保存指定的群」但名单为空时，所有群都不保存。排除名单为空时，则全部保存。
+- 停止保存不删除已有记录，期间漏掉的消息不会自动补回。依赖本地消息的群可能因此无法累积增量批次或生成完整日报。只想暂停自动报告时，请在单群设置里选「仅手动」。
+- 升级时，原来的「只为允许分析的群保存新消息」已开启就继续跟随分析名单，已关闭就继续保存所有群。旧版无法识别新的自定义范围，降级前请备份并核对设置。
 
 #### 自动分析的判定顺序（很重要）
 
@@ -303,7 +338,43 @@ _✨ 一个基于 AstrBot 的智能群聊分析插件，支持 **QQ 官方机器
 
 因此，最省配置的组合是：基础名单填一次，定时分析设为 `inherit`，增量分析也设为 `inherit`。名单变更后，定时目标和增量消息计数状态会按新的继承结果刷新。
 
-兼容性边界：定时分析和增量分析仍默认 `whitelist`，且空列表仍表示未启用，升级不会意外创建自动任务。只有显式改为 `inherit`，才会开始继承上一级名单。
+新安装默认使用空白名单，定时和增量分析均关闭。已有分层名单的用户保留原设置，无需新建配置组。
+
+#### 从旧版直接升级
+
+- v4.9.7 之前使用独立开关。原先开启定时分析的群继续继承基础权限，开启增量分析的群继续继承定时范围。原先关闭的开关保持关闭。最早版本的 `enabled_groups` 为空时，仍允许手动使用，不会给所有群自动发报告。
+- v4.7.4 之前的平铺配置会迁移群名单、报告时间、模型选择、话题 / 称号 / 金句开关和输出格式。已停止支持的 PDF 会从输出列表中移除，只选了 PDF 时改用图片。跨大版本升级前建议备份原配置，升级后核对自定义提示词、报告模板和增量触发条件。
+- 升级后可以在「管理计划 → 预览与调试」核对目标群和报告时间。若旧字段已在此前升级中被清理，且没有备份，无法从默认值推断原名单。群计划读取失败时会暂停自动分析并保留存储数据，修复后重新加载插件。
+
+#### 给不同群安排日报，或临时测试一轮
+
+在 WebUI 的「配置 → 定时分析设置 → 管理计划」中操作。没有绑定计划、配置组或单群例外的群继续使用原名单。
+
+1. 在「群聊范围」中多选群聊，也可以粘贴 `/sid` 返回的完整会话标识。首次保存范围只记录成员。修改已有范围会同步影响引用它的配置组。给范围批量绑定计划时，先核对冲突，已有的单群修改会保留。
+2. 每项设置依次取插件默认值、共享计划、配置组、单群修改、临时设置，以最后一个明确填写的值为准。例如技术日报每天 21:30 运行，每 300 条一批，二群只把时间改成 22:00 即可。清空时间仍允许增量按消息量触发，「恢复继承」会重新跟随上级。想停掉两种自动触发可选「仅手动」。
+3. 在「预览与调试」按服务器时间预览命中结果。预览不调用模型、不发消息。「仅运行一次」会实际分析并消耗模型额度，默认只生成 WebUI 可查看的 HTML 报告，不发群、不联动漫画。确认需要投递时再勾选发送。
+4. 只想替换某一轮的目标群，指定那一轮的日期和时间即可。持续调试时可另选是否暂停范围外的增量触发。一次只启用一套临时设置，到期或点击「立即恢复」后沿用最新常规配置。暂停保留原有增量进度，错过的日报不会补发。
+
+#### 同一个群启用多个配置组
+
+在基础、定时、增量、LLM、分析功能、漫画、提示词或上传等设置中点击「管理配置组」。每个组可以选多个群聊范围，勾选启用后点击「保存配置组」。这里单独保存，不需要再点页面顶部的保存按钮。
+
+- 想在 21:00 同时看金句和话题，可以建「金句日报」与「话题日报」，都勾选技术群范围，参与方式选「自动参与」，报告时间填 `21:00`，分别开启对应模块、选择模型。两组只触发一份日报。把话题组改到 `23:00`，就会在两个时间分别执行。未设置的模块沿用原配置，想只看指定模块可显式关闭其余模块。
+- 同时触发时，任一组明确开启的分析模块都会保留。同一模型或参数填了不同值，排在前面的组优先。没有单独填写时间的组跟随其他组或原计划。单群指定的时间优先于配置组。手动分析按会话合并启用组，同群增量共享消息计数和批次参数。
+- 按组加入名单会保留原有手填条目。白名单放行选中的群，黑名单排除选中的群。继承或不限模式忽略这层名单。宿主开关和基础权限仍须通过。停用范围会停止该范围对配置组的贡献，已批量绑定的共享计划不受影响。
+- 保存前可按名称或范围找组、复制已有组、调优先级，也可批量启停筛选结果。复制的组默认停用。点「预览保存影响」只核对所选服务器时刻，改了多个时间时，分别核对原时刻和新时刻。
+- 保存后在「预览与调试」选择服务器时间，展开「生效设置」，检查参与组、覆盖项和冲突来源。到「分析记录 → 详情 → 执行配置」可对照启动时的设置、实际调用的模型和使用的模板。旧记录没有快照时无法还原当时的设置。
+
+#### 为不同群选择模型、模板与投递方式
+
+例如两个群共用技术日报，只有一群需要英文 HTML。打开「单群设置」，选中一群，在「分析与报告设置 → 报告与模板」选择 HTML 和英语，核对影响后保存。以后调整共享计划的时间，一群仍跟随时间，格式和语言保留。把这两项选回「继承」即可撤销。给多个群做相同调整时，在配置组中选择对应范围。
+
+- 各项按插件默认、共享计划、启用的配置组、单群、临时设置、本次任务指定值依次覆盖。未填的项继续继承。重试次数填 0 仍会请求一次。模型回退策略和各模块使用的模型可分别指定。
+- 固定模板会停用低优先级的随机模板池。同一层选了候选模板时，从兼容的模板中抽取一个。提示词方案、角色和画风引用已保存的资源。群漫画还需通过全局开关和漫画名单，上传需要对应平台权限。
+- 服务地址、凭据、存储路径和并发上限继续全局管理。任务快照只保存分组参数、来源和资源引用。重启后恢复任务需要当前环境仍有对应资源。没有快照的历史报告按重绘开始时的会话设置处理。
+- 只用全局设置的用户升级时无需建组。回退旧版本前请备份插件配置和插件数据（含计划存储）。旧版不识别新分组规则，回退后应核对原定时名单和报告时间，避免按旧规则发群。
+
+群内用 `/分析设置 status` 查看生效设置。`/分析设置 incremental_debug_here` 只为当前群开启 30 分钟增量立即报告，再次执行可提前恢复。原有 `/分析设置 incremental_debug` 仍会修改全局设置。
 
 #### 场景 A：只让一个群自动出报告（最常用）
 
@@ -523,7 +594,7 @@ AI:     (自动调用 group_daily_analysis_trigger)
 > - 官方群事件提供有效昵称时会用于报告；昵称缺失时使用群内稳定匿名名，避免直接展示 `member_openid`。
 > - 表情统计只采用本条原始事件的 `<faceType=…>` 标记或明确的 `Face` 组件，入库保存类型、标识与必要的可读名称，历史读取后用于群统计、个人统计及增量合并。同一消息重复接收不会重复入库；同一条正文中重复使用的表情按实际次数记录，引用消息中的表情不重复计算。
 > - QQ 官方附件无法仅凭 URL、GIF 后缀或文件名可靠区分普通图片与表情包，因此图片保持图片类型，不一律计为表情；纯文本 Unicode emoji 也不额外扫描，不增加相关依赖。旧记录若只剩 `[表情:…]` 描述，无法确定是否为用户手打文字，不据此补猜表情。
-> - QQ 官方文本报告使用自定义 Markdown，默认启用透明背景的群聊概览图，将日期、基础统计和 24 小时竖向直方图合并为紧凑布局。可在 `QQ 官方机器人 → 启用群聊概览图` 关闭（原名称为“启用 T2I 群聊概览图”，配置键不变）。生成或发送概览图失败时恢复包含文字条形图的完整报告。
+> - QQ 官方文本报告使用自定义 Markdown，默认启用透明背景的群聊概览图，将日期、基础统计和 24 小时竖向直方图合并为紧凑布局。可在 `平台专属设置 → QQ 官方机器人 · 启用群聊概览图` 关闭。生成或发送概览图失败时恢复包含文字条形图的完整报告。
 > - 首选图片方案为 Typst 时，使用插件数据目录中的中文字体生成固定 940×423 PNG，通过 QQ 官方素材管理接口上传，获得 `qqbot-media://` 引用后与正文在同一条 Markdown 中发送；不需要公网图床，也不会把本地路径或 Base64 塞进 Markdown。请先在数据管理下载中文字体。
 > - QQ 素材接口有每个机器人 100 张的数量限制；报告发送结束后，插件只删除本次自己上传的素材以释放配额，已发送消息中的图片不受影响。接口不可用或上传失败时使用完整文字报告，不会另发独立图片。
 > - HTML/T2I 概览图沿用公网 URL 在 Markdown 内嵌入图片；请确保 T2I 端点域名已加入 QQ 开放平台的消息 URL 配置。消息要求 QQ 校验图片转存，失败后使用完整文字报告。
@@ -541,6 +612,7 @@ AI:     (自动调用 group_daily_analysis_trigger)
 >
 > 1. 如果 TG Bot 不是群管理员，务必在拉入群前先关闭 BotFather 隐私模式。
 > 2. 如果 Bot 已经在群里且不是管理员，关闭隐私模式后必须先移除再重新拉入群，否则新设置不会生效。
+> 3. 报告长图被压缩时，可在 `平台专属设置 → Telegram · 图片以文件形式发送` 开启原图发送。报告和群漫画将作为文档发送，失败时自动回退为图片消息。
 >
 > 注：群聊隐私模式关闭流程：`@BotFather`→左下角Open→选择要调整的bot→Bot Settings→将`Group Privacy`关闭
 

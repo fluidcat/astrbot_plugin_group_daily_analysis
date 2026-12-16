@@ -1,12 +1,14 @@
 import { AnalysisRuntimePanel } from "@/widgets/analysis-runtime/ui/AnalysisRuntimePanel";
 import { PlatformIcon } from "@/entities/group/ui/PlatformIcon";
-import { LoadingState } from "@/shared/ui/loading-state";
+import { InlineSkeleton, LoadingState } from "@/shared/ui/loading-state";
+import { useInitialLoading } from "@/shared/lib/useInitialLoading";
 import { ActiveTaskBoard } from "@/widgets/active-task-board/ActiveTaskBoard";
 import { OverviewTrendCharts } from "@/widgets/trend-charts/OverviewTrendCharts";
 import { Button } from "@/shared/ui/button";
 import { StatusTag } from "@/shared/ui/StatusTag";
 import { formatSmartTokens, formatTimestamp } from "@/shared/lib/formatters";
 import type { useOverviewViewModel } from "@/pages/overview/model/useOverviewViewModel";
+import { IconActivity, IconUsers, IconHistory, IconCircleCheck } from "@tabler/icons-react";
 
 interface OverviewPageProps {
   viewModel: ReturnType<typeof useOverviewViewModel>;
@@ -39,21 +41,44 @@ export function OverviewPage({
     acknowledgementError,
     handleAcknowledge,
   } = viewModel;
+  const initialRecentLoading = useInitialLoading(recentLoading, attentionTraces.length > 0);
+  const initialMetricsLoading = !metrics && metricsLoading;
+  const trends = metrics?.trends;
+  const week =
+    trends?.granularity === "day" && Array.isArray(trends.points) ? trends.points.slice(-7) : [];
+  const daily =
+    week.at(-1)?.request_count === metrics?.today_traces &&
+    week.every(
+      (point) =>
+        typeof point?.date_full === "string" &&
+        Number.isFinite(point.request_count) &&
+        point.request_count >= 0,
+    )
+      ? week
+      : [];
+  const yesterday = daily.at(-2)?.request_count;
+  const difference = metrics && yesterday !== undefined ? metrics.today_traces - yesterday : null;
+  const peak = Math.max(1, ...daily.map((point) => point.request_count));
   const summaries = [
-    ["今日分析", metrics?.today_traces, "次"],
     ["今日群聊", metrics?.today_active_groups, "个"],
     ["历史运行", metrics?.total_traces, "次"],
     ["成功率", metrics?.success_rate, "%"],
   ];
+  const summaryIcons = [IconUsers, IconHistory, IconCircleCheck];
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {feedback && (
         <p role="status" className="m-0 text-sm">
           {feedback}
         </p>
       )}
-      <section aria-labelledby="overview-metrics" className="min-w-0">
-        <h2 id="overview-metrics" className="m-0 mb-4 text-lg font-medium">
+      <section
+        aria-labelledby="overview-metrics"
+        className="relative min-w-0"
+        aria-busy={metricsLoading}
+      >
+        {initialMetricsLoading && <LoadingState overlay>正在读取统计…</LoadingState>}
+        <h2 id="overview-metrics" className="sr-only">
           分析统计
         </h2>
         {errors.metrics && (
@@ -61,31 +86,93 @@ export function OverviewPage({
             {errors.metrics}
           </p>
         )}
-        <div className="grid grid-cols-2 items-start gap-x-6 gap-y-5 sm:grid-cols-3">
-          {summaries.map(([label, value, unit]) => (
-            <dl key={label} className="m-0">
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="m-0 mt-1 text-xl tabular-nums">
-                {value ?? "未读取"}
-                {value !== undefined && (
-                  <span className="ml-1 text-xs text-muted-foreground">{unit}</span>
-                )}
-              </dd>
-            </dl>
-          ))}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          <div className="metric-tile overview-count flex flex-col justify-between lg:row-span-2">
+            <div className="flex flex-wrap items-end justify-between gap-x-2">
+              <dl className="m-0 min-w-0">
+                <dt className="text-sm">
+                  <IconActivity aria-hidden="true" className="size-4 shrink-0" />
+                  今日分析
+                </dt>
+                <dd className="m-0 mt-2 text-4xl font-semibold leading-tight tabular-nums lg:text-6xl">
+                  {initialMetricsLoading ? <InlineSkeleton /> : (metrics?.today_traces ?? "—")}
+                  {metrics && <span className="ml-1 text-xs">次</span>}
+                </dd>
+              </dl>
+              {difference !== null && (
+                <span className="mb-1 text-xs tabular-nums text-muted-foreground lg:mb-2 lg:text-sm">
+                  {difference === 0
+                    ? "与昨日持平"
+                    : `比昨日${difference > 0 ? "多" : "少"} ${Math.abs(difference)} 次`}
+                </span>
+              )}
+            </div>
+            {daily.length === 7 && (
+              <ol
+                aria-label="近七日分析次数"
+                className="overview-week m-0 hidden list-none p-0 lg:flex"
+              >
+                {daily.map((point, index) => (
+                  <li
+                    key={point.date_full}
+                    title={`${point.date_full} · ${point.request_count} 次`}
+                  >
+                    <span className="sr-only">
+                      {point.date_full}，分析 {point.request_count} 次
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="overview-bar"
+                      style={{ height: `${(point.request_count / peak) * 100}%` }}
+                    />
+                    <span aria-hidden="true">
+                      {index === 6
+                        ? "今天"
+                        : index === 5
+                          ? "昨天"
+                          : `${Number(point.date_full.slice(-2))}日`}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+          {summaries.map(([label, value, unit], index) => {
+            const Icon = summaryIcons[index];
+            return (
+              <dl key={label} className="metric-tile overview-stat m-0">
+                <dt className="text-sm text-muted-foreground">
+                  <Icon aria-hidden="true" className="size-4 shrink-0 text-primary-ink" />
+                  {label}
+                </dt>
+                <dd className="m-0 mt-2 text-3xl font-semibold leading-tight tabular-nums">
+                  {initialMetricsLoading ? <InlineSkeleton /> : (value ?? "—")}
+                  {value !== undefined && (
+                    <span className="ml-1 text-xs text-muted-foreground">{unit}</span>
+                  )}
+                </dd>
+              </dl>
+            );
+          })}
           <dl
             role="group"
             aria-label="模型消耗"
-            className="m-0 flex flex-wrap gap-x-4 gap-y-2 rounded-xl bg-secondary-soft px-3 py-2"
+            className="metric-tile metric-tile-consumption col-span-2 m-0 grid grid-cols-2 gap-4 lg:col-span-3"
           >
             {[
               ["今日模型消耗", metrics?.today_tokens_spent],
               ["近30天模型消耗", metrics?.total_tokens_spent],
             ].map(([label, value]) => (
-              <div key={label} className="min-w-0 flex-1 basis-24">
+              <div key={label} className="min-w-0">
                 <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="m-0 mt-1 flex flex-wrap items-baseline gap-x-1 text-lg tabular-nums">
-                  {typeof value === "number" ? formatSmartTokens(value) : "未读取"}
+                <dd className="m-0 mt-2 flex min-h-[1.25em] flex-wrap items-baseline gap-x-1 text-2xl font-semibold leading-tight tabular-nums">
+                  {initialMetricsLoading ? (
+                    <InlineSkeleton />
+                  ) : typeof value === "number" ? (
+                    formatSmartTokens(value)
+                  ) : (
+                    "—"
+                  )}
                   {typeof value === "number" && (
                     <span className="text-xs text-muted-foreground">Tokens</span>
                   )}
@@ -95,6 +182,14 @@ export function OverviewPage({
           </dl>
         </div>
       </section>
+      {(metrics || initialMetricsLoading) && (
+        <OverviewTrendCharts
+          waitingForSummary={initialMetricsLoading}
+          initialTrends={metrics?.trends}
+          totalTraces={metrics?.total_traces}
+          totalTokens={metrics?.total_tokens_spent}
+        />
+      )}
       <AnalysisRuntimePanel
         metrics={metrics}
         loading={metricsLoading}
@@ -102,15 +197,9 @@ export function OverviewPage({
         onRetry={() => void viewModel.refreshMetrics()}
         onOpenConfig={onOpenConfig}
       />
-      {metrics && (
-        <OverviewTrendCharts
-          initialTrends={metrics.trends}
-          totalTraces={metrics.total_traces}
-          totalTokens={metrics.total_tokens_spent}
-        />
-      )}
       <div className="grid min-w-0 items-start gap-8 border-0 border-t border-solid border-border pt-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
-        <div className="min-w-0" aria-busy={loading}>
+        <div className="relative min-w-0" aria-busy={loading}>
+          {loading && tasksLoaded && <LoadingState overlay>正在更新运行中任务…</LoadingState>}
           {errors.tasks && (
             <p role="alert" className="mb-3 text-sm text-destructive">
               {errors.tasks}
@@ -141,8 +230,12 @@ export function OverviewPage({
         </div>
         <section
           aria-labelledby="overview-attention"
-          className="min-w-0 rounded-xl bg-muted/50 p-4"
+          className="relative min-w-0 rounded-xl bg-muted/50 p-4"
+          aria-busy={recentLoading}
         >
+          {recentLoading && !initialRecentLoading && (
+            <LoadingState overlay>正在更新近期记录…</LoadingState>
+          )}
           <h2 id="overview-attention" className="m-0 text-lg font-medium">
             需要关注
           </h2>
@@ -168,7 +261,7 @@ export function OverviewPage({
             </p>
           )}
           {attentionTraces.length === 0 ? (
-            recentLoading ? (
+            initialRecentLoading ? (
               <LoadingState skeleton className="my-5">
                 正在读取记录…
               </LoadingState>

@@ -27,6 +27,8 @@ async def test_group_settings_apply_across_admins_but_not_bots(mode, add, remove
         return SimpleNamespace(
             unified_msg_origin=f"one:GroupMessage:{user}%oc_group",
             plain_result=lambda text: text,
+            get_group_id=lambda: None,
+            get_platform_id=lambda: "one",
         )
 
     async def run(action, user):

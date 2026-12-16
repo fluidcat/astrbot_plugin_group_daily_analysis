@@ -4,6 +4,8 @@ import {
   IconChevronDown,
   IconChevronRight,
   IconLoader2,
+  IconCircle,
+  IconCheck,
 } from "@tabler/icons-react";
 import { resolveSpanOutcome } from "@/entities/trace/model/spanOutcome";
 import { getRenderAttemptDiagnostic } from "@/entities/trace/model/renderAttempts";
@@ -20,6 +22,7 @@ interface SpanHeaderProps {
   taskStatus?: string;
   isExpanded: boolean;
   isSelected?: boolean;
+  detailExpanded?: boolean;
   onToggleExpand: () => void;
   payload?: Record<string, unknown>;
   parentStageName?: string;
@@ -36,6 +39,7 @@ export function SpanHeader({
   taskStatus,
   isExpanded,
   isSelected,
+  detailExpanded,
   onToggleExpand,
   payload,
   parentStageName,
@@ -81,7 +85,7 @@ export function SpanHeader({
       data-selected={isSelected || undefined}
       data-outcome={outcome}
       aria-current={isSelected ? "true" : undefined}
-      aria-expanded={hasChildren ? isExpanded : undefined}
+      aria-expanded={hasChildren ? isExpanded : detailExpanded}
       onClick={onToggleExpand}
     >
       <span className="stage-row-heading">
@@ -92,7 +96,7 @@ export function SpanHeader({
             <IconChevronRight size={16} aria-hidden="true" />
           )
         ) : (
-          <IconChevronRight size={16} aria-hidden="true" />
+          <IconCircle size={12} className="stage-leaf" aria-hidden="true" />
         )}
         <span className="stage-name">
           {formatStageName(stageName)}
@@ -101,12 +105,20 @@ export function SpanHeader({
             ` · ${payload.strategy_name}`}
         </span>
         {hasChildren && <small>含子阶段</small>}
+        {detailExpanded !== undefined &&
+          !hasChildren &&
+          (detailExpanded ? (
+            <IconChevronDown size={16} aria-hidden="true" />
+          ) : (
+            <IconChevronRight size={16} aria-hidden="true" />
+          ))}
       </span>
       <span className="stage-row-meta">
-        {outcome === "running" && taskStatus === "running" && (
-          <IconLoader2 size={14} className="animate-spin" aria-hidden="true" />
-        )}
         <span className="stage-status">
+          {outcome === "running" && taskStatus === "running" && (
+            <IconLoader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />
+          )}
+          {outcome === "success" && <IconCheck size={14} aria-hidden="true" />}
           {outcome === "warning" && <IconAlertTriangle size={14} aria-hidden="true" />}
           {outcome === "failed" && <IconAlertCircle size={14} aria-hidden="true" />}
           {labels[outcome]} ({timing.live ? "已运行 " : ""}

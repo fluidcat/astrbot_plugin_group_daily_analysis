@@ -216,8 +216,8 @@ class GroupDailyAnalysis(Star):
         )
 
         # 微信857消息处理服务（走 AstrBot 原生 message_history_manager）
-        self.wechat857_message_processing_service = (
-            WeChat857MessageProcessingService(context, self)
+        self.wechat857_message_processing_service = WeChat857MessageProcessingService(
+            context, self
         )
 
         self.template_command_service = TemplateCommandService(
@@ -414,6 +414,7 @@ class GroupDailyAnalysis(Star):
                     return
 
                 if self.auto_scheduler:
+                    await self.auto_scheduler.plans.load()
                     self.auto_scheduler.schedule_jobs(self.context)
                     await self.auto_scheduler.start_incremental_trigger()
 

@@ -6,14 +6,14 @@
 2. 解析发送者信息
 3. 存储消息历史
 """
+
 import asyncio
 import re
 from collections import Counter
 
+from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent
-from astrbot.api.star import Context
-from astrbot.core import logger
-from astrbot.core.star import Star
+from astrbot.api.star import Context, Star
 
 
 class WeChat857MessageProcessingService:
@@ -22,12 +22,13 @@ class WeChat857MessageProcessingService:
 
     负责处理微信消息事件并存储到 message_history_manager。
     """
-    RECORD_GROUP_KV_KEY = f"wechat857_record_group"
+
+    RECORD_GROUP_KV_KEY = "wechat857_record_group"
 
     def __init__(self, context: Context, plugin_instance: Star):
         self.context = context
         self.plugin_instance = plugin_instance
-        self.platform_group_cache = dict()
+        self.platform_group_cache: dict = {}
         self._lock = asyncio.Lock()
 
     async def process_message(self, event: AstrMessageEvent) -> None:
@@ -63,11 +64,7 @@ class WeChat857MessageProcessingService:
                 f"群 {group_id}: 消息内容为空 (sender={sender_name})，拒绝存储"
             )
 
-        # 5. 提取事件消息 ID
-        msg_obj = getattr(event, "message_obj", None)
-        event_message_id = str(getattr(msg_obj, "message_id", "") or "")
-
-        # 6. 存储到 message_history_manager
+        # 5. 存储到 message_history_manager
         await self.context.message_history_manager.insert(
             platform_id=platform_id,
             user_id=group_id,
@@ -76,21 +73,23 @@ class WeChat857MessageProcessingService:
             sender_name=sender_name,
         )
 
-        logger.debug(
-            f"[WeChat857] 已缓存群 {group_id} 的消息 (发送者: {sender_name})"
-        )
+        logger.debug(f"[WeChat857] 已缓存群 {group_id} 的消息 (发送者: {sender_name})")
 
         # 缓存有消息存储的群
         _cache = (await self.get_cache_group()).get(platform_id)
         if not _cache or group_id not in _cache:
             async with self._lock:
                 self.platform_group_cache.setdefault(platform_id, {})[group_id] = {}
-                await self.plugin_instance.put_kv_data(self.RECORD_GROUP_KV_KEY, self.platform_group_cache)
+                await self.plugin_instance.put_kv_data(
+                    self.RECORD_GROUP_KV_KEY, self.platform_group_cache
+                )
 
     async def get_cache_group(self) -> dict:
         if not self.platform_group_cache:
             async with self._lock:
-                gs = await self.plugin_instance.get_kv_data(self.RECORD_GROUP_KV_KEY, {})
+                gs = await self.plugin_instance.get_kv_data(
+                    self.RECORD_GROUP_KV_KEY, {}
+                )
                 self.platform_group_cache.update(gs)
 
         return self.platform_group_cache
@@ -114,10 +113,12 @@ class WeChat857MessageProcessingService:
 
         # 微信特有的字段
         if from_user is not None:
-            candidates.extend([
-                getattr(from_user, "NickName", None),
-                getattr(from_user, "RemarkName", None),
-            ])
+            candidates.extend(
+                [
+                    getattr(from_user, "NickName", None),
+                    getattr(from_user, "RemarkName", None),
+                ]
+            )
 
         # 兼容 AstrBot 标准字段
         candidates.append(event.get_sender_name())
@@ -127,11 +128,13 @@ class WeChat857MessageProcessingService:
 
         # 如果 from_user 有更多字段，也添加进去
         if from_user is not None:
-            candidates.extend([
-                getattr(from_user, "RemarkName", None),
-                getattr(from_user, "RemarkPyinitial", None),
-                getattr(from_user, "RemarkQuanPin", None),
-            ])
+            candidates.extend(
+                [
+                    getattr(from_user, "RemarkName", None),
+                    getattr(from_user, "RemarkPyinitial", None),
+                    getattr(from_user, "RemarkQuanPin", None),
+                ]
+            )
 
         for candidate in candidates:
             name = str(candidate or "").strip()
@@ -200,32 +203,40 @@ class WeChat857MessageProcessingService:
                     text_seg = []
                     if title := getattr(seg, "title", "").strip():
                         text_seg.append(title)
-                    if (content := getattr(seg, "content", "").strip()) and title != content:
+                    if (
+                        content := getattr(seg, "content", "").strip()
+                    ) and title != content:
                         text_seg.append(content)
-                    message_parts.append({"type": "plain", "text": f"{', '.join(text_seg)}"})
+                    message_parts.append(
+                        {"type": "plain", "text": f"{', '.join(text_seg)}"}
+                    )
                 # @提及
                 elif seg_type in ("At", "at"):
-                    target = getattr(seg, "target", None) or getattr(seg, "user_id", None)
+                    target = getattr(seg, "target", None) or getattr(
+                        seg, "user_id", None
+                    )
                     if target is None and hasattr(seg, "data"):
                         target = seg.data.get("user_id") or seg.data.get("target")
                     if target:
-                        message_parts.append({
-                            "type": "at",
-                            "target_id": str(target),
-                            "name": str(getattr(seg, "name", "") or ""),
-                        })
+                        message_parts.append(
+                            {
+                                "type": "at",
+                                "target_id": str(target),
+                                "name": str(getattr(seg, "name", "") or ""),
+                            }
+                        )
 
         if not message_parts and event.message_str:
             message_parts.append({"type": "plain", "text": event.message_str})
 
         # 清理空文本段
-        message_parts = [
+        return [
             part
             for part in message_parts
-            if not (part.get("type") == "plain" and not str(part.get("text", "")).strip())
+            if not (
+                part.get("type") == "plain" and not str(part.get("text", "")).strip()
+            )
         ]
-
-        return message_parts
 
     @staticmethod
     def _strip_known_mentions(text: str, pending_mentions: Counter[str]) -> str:
@@ -263,6 +274,4 @@ class WeChat857MessageProcessingService:
             return True
         if normalized.lower() in {"unknown", "none", "null", "nil", "undefined"}:
             return True
-        if sender_id and normalized == str(sender_id).strip():
-            return True
-        return False
+        return bool(sender_id) and normalized == str(sender_id).strip()

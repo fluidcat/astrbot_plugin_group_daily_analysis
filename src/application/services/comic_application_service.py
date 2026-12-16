@@ -11,7 +11,10 @@ from ...infrastructure.drawing.drawing_client import (
     DrawingClient,
     ImageDownloadFailedError,
 )
-from ...infrastructure.drawing.external_drawing_adapter import ExternalDrawingAdapter
+from ...infrastructure.drawing.external_drawing_adapter import (
+    DrawingCaller,
+    ExternalDrawingAdapter,
+)
 from ...shared.constants import AnalysisStage
 from ...shared.trace_context import TraceContext
 from ...shared.type_guards import is_string_mapping
@@ -23,9 +26,9 @@ if TYPE_CHECKING:
     from astrbot.api.star import Context
 
     from ...domain.repositories.analysis_repository import IAnalysisProvider
+    from ...domain.repositories.config_repository import IConfigProvider
     from ...domain.value_objects import SummaryTopic
     from ...domain.value_objects.group_session import GroupSession
-    from ...infrastructure.config.config_manager import ConfigManager
 
 
 CHARACTER_REFERENCE_STORYBOARD_INSTRUCTION = (
@@ -45,7 +48,7 @@ class ComicApplicationService:
 
     llm_analyzer: IAnalysisProvider
     drawing_client: DrawingClient
-    config_manager: ConfigManager
+    config_manager: IConfigProvider
     plugin_data_dir: Path
     external_drawing: ExternalDrawingAdapter
 
@@ -53,7 +56,7 @@ class ComicApplicationService:
         self,
         llm_analyzer: IAnalysisProvider,
         drawing_client: DrawingClient,
-        config_manager: ConfigManager,
+        config_manager: IConfigProvider,
         plugin_data_dir: Path,
         context: Context | None = None,
         external_drawing: ExternalDrawingAdapter | None = None,
@@ -70,6 +73,7 @@ class ComicApplicationService:
         group_id: str,
         umo: str | None = None,
         session: GroupSession | None = None,
+        caller: DrawingCaller | None = None,
     ) -> tuple[bytes | None, str | None]:
         """
         生成漫画并返回图片字节数据。
@@ -79,6 +83,7 @@ class ComicApplicationService:
             group_id: 目标群组标识。
             umo: 用于选择模型的消息来源。
             session: 已解析的真实群会话，用于隔离风格进度。
+            caller: 手动触发时的生图身份，定时任务使用群会话系统身份。
 
         Returns:
             (comic_bytes, fallback_url):
@@ -143,9 +148,21 @@ class ComicApplicationService:
             # 4. 若配置为外部绘图后端，优先走对应插件出图
             backend = self.config_manager.get_drawing_backend()
             if backend in {"general_plugin", "big_banana"}:
+                model = ""
                 if backend == "general_plugin":
+                    model = self.config_manager.get_drawing_general_model()
                     external_comic_bytes = await self.external_drawing.generate_general(
-                        scene_prompt, images_data
+                        scene_prompt,
+                        images_data,
+                        caller
+                        or DrawingCaller(
+                            unified_msg_origin=umo or group_id,
+                            group_id=group_id,
+                            sender_id=None,
+                            is_admin=False,
+                            caller_type="system",
+                        ),
+                        model=model,
                     )
                 else:
                     external_comic_bytes = (
@@ -169,7 +186,9 @@ class ComicApplicationService:
                                 "prompts": {
                                     "comic_drawing": {
                                         "prompt": scene_prompt,
-                                        "system_prompt": f"绘图后端: {backend} | 角色方案: {character_name} | 分镜正文 | 已加载参考图: {len(images_data)}",
+                                        "system_prompt": f"绘图后端: {backend} "
+                                        + (f"| 指定模型: {model} " if model else "")
+                                        + f"| 角色方案: {character_name} | 分镜正文 | 已加载参考图: {len(images_data)}",
                                         "completion": f"出图完成（体积: {round(len(external_comic_bytes) / 1024, 1)} KB）",
                                         "provider_type": backend,
                                     }

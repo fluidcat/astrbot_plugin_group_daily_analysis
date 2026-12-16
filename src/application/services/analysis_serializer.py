@@ -73,7 +73,7 @@ class AnalysisResultSerializer:
         Returns:
             JSON 友好的序列化字典。
         """
-        return {
+        snapshot: dict[str, object] = {
             "statistics": cls.to_json_friendly(analysis_result.get("statistics")),
             "topics": cls.to_json_friendly(analysis_result.get("topics", [])),
             "user_titles": cls.to_json_friendly(analysis_result.get("user_titles", [])),
@@ -83,8 +83,12 @@ class AnalysisResultSerializer:
             "chat_quality_review": cls.to_json_friendly(
                 analysis_result.get("chat_quality_review")
             ),
-            "group_name": str(analysis_result.get("group_name") or ""),
         }
+        # 群名仅在已知时落盘，避免旧快照往返后多出空字段。
+        group_name = str(analysis_result.get("group_name") or "")
+        if group_name:
+            snapshot["group_name"] = group_name
+        return snapshot
 
     @classmethod
     def deserialize(cls, data: dict[str, object]) -> AnalysisResultPayload:
@@ -143,11 +147,14 @@ class AnalysisResultSerializer:
             raw_user_analysis if is_string_mapping(raw_user_analysis) else {}
         )
 
-        return {
+        result: AnalysisResultPayload = {
             "statistics": stats,
             "topics": topics,
             "user_titles": user_titles,
             "user_analysis": user_analysis,
             "chat_quality_review": quality_review,
-            "group_name": str(data.get("group_name") or ""),
         }
+        group_name = str(data.get("group_name") or "")
+        if group_name:
+            result["group_name"] = group_name
+        return result
